@@ -2,6 +2,7 @@
   "id": "b9c04d75-c32d-4d3b-8833-0d7150672b19",
   "title": "Forum Mieszkaniowe 2026 – relacja z wydarzenia w Katowicach",
   "slug": "forum-mieszkaniowe-2026",
+  "scope": "general",
   "excerpt": "Fotorelacja z XI Forum Mieszkaniowego, które odbyło się 23 listopada 2026 roku w Katowicach. Zdjęcia przedstawiają przebieg wydarzenia, jego przestrzeń, materiały informacyjne oraz uczestników zaangażowanych w dyskusję o przyszłości mieszkalnictwa w Polsce. To również zapis mojego udziału w spotkaniu z perspektywy studenta pracy socjalnej i twórcy portalu MostPomocy. Forum było okazją do poznania inicjatyw społecznych, wymiany spostrzeżeń i przyjrzenia się wyzwaniom związanym z dostępnością godnych warunków mieszkaniowych.",
   "images": [
     {
@@ -20,6 +21,9 @@
       "alt": "Otwórz z nami drzwi do MIESZKANIOWEJ REWOLUCJI!",
       "credit": "Igor Pabiańczyk mostpomocy.pl"
     }
+  ],
+  "related_post_ids": [
+    "cb1aa888-eaae-446b-bbf6-8c93849065a2"
   ],
   "status": "published",
   "published_at": "2026-11-24T22:30:00.000Z",
