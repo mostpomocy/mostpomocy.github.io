@@ -1,0 +1,37 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ArticleList from "../../../components/ArticleList.astro";
+import { rows, published } from "../../../lib/content";
+export function getStaticPaths() {
+  return rows("tags").map((tag) => ({
+    params: { slug: tag.slug },
+    props: { tag },
+  }));
+}
+const { tag } = Astro.props;
+const posts = published().filter(
+  (post) => post.scope === "sosnowiec" && post.tags?.includes(tag.id),
+);
+---
+
+<Base
+  title={"#" + tag.name + " — Sosnowiec"}
+  description={tag.description || `Artykuły z Sosnowca związane z tematem: ${tag.name}.`}
+  noindex={!posts.length}
+>
+  <main id="main" tabindex="-1" class="container inner-page blog-page">
+    <nav class="breadcrumbs" aria-label="Okruszki">
+      <a href="/sosnowiec/">Sosnowiec</a> /
+      <a href="/sosnowiec/blog/">Blog</a> / Tagi
+    </nav>
+    <span class="eyebrow">TEMAT LOKALNY</span>
+    <h1>#{tag.name}</h1>
+    <p class="lead narrow">{tag.description}</p>
+    <ArticleList
+      posts={posts}
+      local
+      heading={"Artykuły z Sosnowca: " + tag.name}
+      tag={tag.id}
+    />
+  </main>
+</Base>

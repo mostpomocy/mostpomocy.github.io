@@ -2,7 +2,7 @@
 import { ArticleCard } from "./ui";
 import { published, rows } from "../lib/content";
 const {
-  posts = published(),
+  posts: selectedPosts,
   heading = "Artykuły i poradniki",
   category = "",
   tag = "",
@@ -11,10 +11,13 @@ const {
 const categories = rows(local ? "local_categories" : "categories");
 const allPosts = local
   ? published().filter((p) => p.scope === "sosnowiec")
-  : published();
+  : published().filter((p) => p.scope !== "sosnowiec");
+const posts = selectedPosts ?? allPosts;
 const base = local ? "/sosnowiec/blog/" : "/blog/";
 const categoryBase = local ? "/sosnowiec/kategorie/" : "/kategorie/";
-const tags = rows("tags");
+const tags = rows("tags").filter((t) =>
+  allPosts.some((p) => p.tags?.includes(t.id)),
+);
 ---
 
 <section class="blog-explorer" data-explorer data-local={String(local)}>
@@ -92,7 +95,7 @@ const tags = rows("tags");
   </div>
   <div class="article-grid" data-cards>
     {posts.map((p: import("../lib/content").RecordData) => (
-      <ArticleCard post={p} categories={rows("categories")} />
+      <ArticleCard post={p} categories={categories} />
     ))}
   </div>
   <div class="empty" data-no-results hidden>

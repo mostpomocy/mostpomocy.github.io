@@ -3,6 +3,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { validate } from "./validate.mjs";
 import { visible } from "../src/lib/schema.mjs";
+import { pageArticles } from "../src/lib/page-news.mjs";
 const all = validate();
 let files = [];
 function walk(dir) {
@@ -119,11 +120,6 @@ for (const page of all.pages) {
   assert.equal(fs.existsSync(target), visible(page), target);
 }
 
-const manifest = JSON.parse(
-  fs.readFileSync("dist/manifest.webmanifest", "utf8"),
-);
-for (const icon of manifest.icons)
-  assert.ok(fs.existsSync(path.join("dist", icon.src)));
 for (const post of all.posts.filter((p) => visible(p))) {
   const html = fs.readFileSync(`dist/artykuly/${post.slug}/index.html`, "utf8");
   assert.ok(post.seo_title && post.seo_description, `Brak SEO: ${post.title}`);
@@ -131,10 +127,9 @@ for (const post of all.posts.filter((p) => visible(p))) {
   assert.ok(fs.existsSync(`dist/og/${post.slug}.png`));
   if (post.tiles.length) assert.match(html, /class="content-tile"/);
 }
-assert.ok(fs.existsSync("dist/sw.js"));
-console.log(
-  "Sprawdzono też SEO, obrazy udostępniania, kafelki i manifest PWA.",
-);
+assert.ok(!fs.existsSync("dist/sw.js"));
+assert.ok(!fs.existsSync("dist/manifest.webmanifest"));
+console.log("Sprawdzono SEO, obrazy udostępniania i powiązane dane artykułów.");
 
 for (const file of files)
   assert.doesNotMatch(
@@ -143,15 +138,15 @@ for (const file of files)
     "Publiczna strona nie może ładować dawnego dostawcy push",
   );
 for (const page of [
-  "aplikacja",
   "szukaj",
-  "nowosci",
-  "zapisane",
   "wydarzenia",
   "galeria",
   "do-pobrania",
 ])
   assert.ok(fs.existsSync(`dist/${page}/index.html`));
+for (const removed of ["aplikacja", "zapisane", "offline", "nowosci"])
+  assert.ok(!fs.existsSync(`dist/${removed}/index.html`));
+assert.ok(fs.existsSync("dist/sosnowiec/galeria/index.html"));
 
 const homepageSEO = fs.readFileSync("dist/index.html", "utf8");
 assert.match(homepageSEO, /rel="icon"[^>]*href="\/favicon.png"/);
@@ -181,19 +176,17 @@ for (const page of all.pages) {
       sitemapURLs.includes(url),
       `Nowa podstrona nieobecna w mapie: ${url}`,
     );
-    assert.ok(
-      publicationFeed.includes(`<link>${url}</link>`),
-      `Nowa podstrona nieobecna w RSS: ${url}`,
-    );
+    if (page.section === "sosnowiec")
+      assert.ok(!publicationFeed.includes(`<link>${url}</link>`));
+    else
+      assert.ok(
+        publicationFeed.includes(`<link>${url}</link>`),
+        `Nowa podstrona nieobecna w RSS: ${url}`,
+      );
     const topicFeed = fs.readFileSync("dist" + pathname + "feed.xml", "utf8");
-    for (const post of all.posts.filter(
-      (post) =>
-        visible(post) &&
-        !post.noindex &&
-        (post.related_page_ids.includes(page.id) ||
-          (page.related_category_id &&
-            post.category_id === page.related_category_id &&
-            (page.section !== "sosnowiec" || post.scope === "sosnowiec"))),
+    for (const post of pageArticles(
+      page,
+      all.posts.filter((post) => visible(post) && !post.noindex),
     )) {
       assert.ok(
         topicFeed.includes(`/artykuly/${post.slug}/`),

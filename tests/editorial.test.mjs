@@ -16,5 +16,8 @@ test('SEO uses content defaults and preserves editorial overrides', () => {
   assert.equal(clean('pages', {...page, seo_description: 'Własny opis'}).seo_description, 'Własny opis');
 });
 test('student updates only select linked articles', () => {
-  assert.deepEqual(pageArticles(page, [{id: 'yes', related_page_ids: [page.id]}, {id: 'no'}]).map(p => p.id), ['yes']);
+  assert.deepEqual(pageArticles(page, [
+    {id: 'yes', scope: 'general', related_page_ids: [page.id]},
+    {id: 'no', scope: 'general'},
+  ]).map(p => p.id), ['yes']);
 });

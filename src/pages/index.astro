@@ -2,63 +2,46 @@
 import Questions from "../components/Questions.astro";
 import Follow from "../components/Follow.astro";
 import Base from "../layouts/Base.astro";
-import { published, rows, settings, pages, pagePath } from "../lib/content";
+import { published, rows, settings } from "../lib/content";
 import { ArticleCard, Bridge } from "../components/ui";
 const config = settings();
-const all = published();
+const all = published().filter((p) => p.scope !== "sosnowiec");
 const categories = rows("categories");
-const guides = pages();
 const paths = [
   {
-    id: "4fef2246-b096-5d04-b9ec-542640dcb2cd",
+    category: "kiedy-jest-trudno",
     title: "Brakuje mi pieniędzy",
     description: "Jedzenie, rachunki i codzienne wydatki.",
   },
   {
-    id: "",
-    href: "/od-czego-zaczac/",
+    category: "kiedy-jest-trudno",
     title: "Jest mi trudno",
     description: "Gorszy czas, samotność, niepokój. Nie musisz tego nazywać.",
   },
   {
-    id: "0c167bee-8fef-5b46-890f-67c7830135a6",
+    category: "niepelnosprawnosc",
     title: "Niepełnosprawność",
     description: "Orzeczenie, dofinansowanie i codzienna samodzielność.",
   },
   {
-    id: "639879aa-103e-55ed-8a43-8d28a6415a39",
+    category: "rodzina-i-dzieci",
     title: "Rodzina i dzieci",
     description: "Rodzicielstwo, świadczenia i wsparcie bliskich.",
   },
   {
-    id: "a9e66d47-ff17-591c-b885-4eb21d317546",
+    category: "w-chorobie-nowotworowej",
     title: "Choroba i opieka",
     description: "Pomoc na co dzień — dla chorej osoby i opiekuna.",
   },
   {
-    id: "fd201bbb-cf04-5e38-9c21-c643cadc6372",
+    category: "kiedy-jest-trudno",
     title: "Mieszkanie i schronienie",
     description: "Opłaty za lokal albo brak bezpiecznego miejsca na noc.",
   },
-]
-  .map((p) => ({
-    ...p,
-    href:
-      p.href ||
-      (guides.find((g) => g.id === p.id)
-        ? pagePath(guides.find((g) => g.id === p.id)!)
-        : ""),
-  }))
-  .filter((p) => p.href);
-const contacts = [
-  "34c283a4-7fbf-5dfa-88d4-f5aeeafadacc",
-  "4ee69169-ddfb-5337-a702-1f7cb92142b4",
-  "3db0472f-bada-5142-af27-ed83f6bb27d8",
-]
-  .map((id) =>
-    rows("places").find((p) => p.id === id && p.status === "published"),
-  )
-  .filter(Boolean);
+].map((path) => ({
+  ...path,
+  href: `/kategorie/${path.category}/`,
+}));
 const featured = all.find((p) => p.featured) || all[0];
 ---
 
@@ -77,9 +60,9 @@ const featured = all.find((p) => p.featured) || all[0];
         <div>
           <p>
             Szukasz wsparcia dla siebie lub bliskiej osoby? Zobacz,
-            <a href="/od-czego-zaczac/">od czego zacząć szukanie pomocy</a>.
-            W przewodniku <a href="/sosnowiec/">Pomoc w Sosnowcu</a> znajdziesz
-            lokalne instytucje i kontakty.
+            <a href="/od-czego-zaczac/">od czego zacząć</a>. Poradniki na tej
+            stronie są ogólnopolskie; lokalne kontakty znajdziesz w osobnym
+            przewodniku dla Sosnowca.
           </p>
           <div class="intro-actions">
             <a class="button dark primary-help" href="#pierwszy-krok">
@@ -91,6 +74,25 @@ const featured = all.find((p) => p.featured) || all[0];
           </div>
         </div>
       </section>
+      <section class="service-areas" aria-label="Wybierz obszar pomocy">
+        <a class="service-area" href="/od-czego-zaczac/">
+          <span class="eyebrow">CAŁA POLSKA</span>
+          <strong>Potrzebuję informacji lub wsparcia</strong>
+          <span>Poradniki, wskazówki i pierwszy krok — niezależnie od miasta.</span>
+          <span class="text-link">Przejdź do poradników →</span>
+        </a>
+        <a class="service-area local" href="/sosnowiec/">
+          <span class="eyebrow">LOKALNIE</span>
+          <strong>Szukam pomocy w Sosnowcu</strong>
+          <span>Kontakty do MOPS, instytucji i lokalnych inicjatyw.</span>
+          <span class="text-link">Otwórz przewodnik Sosnowca →</span>
+        </a>
+      </section>
+      <aside class="emergency-note" aria-label="Pomoc w nagłym zagrożeniu">
+        <strong>Bezpośrednie zagrożenie życia lub zdrowia?</strong>
+        <span>Zadzwoń pod numer alarmowy</span>
+        <a href="tel:112">112</a>
+      </aside>
       <section
         id="pierwszy-krok"
         tabindex="-1"
@@ -101,8 +103,8 @@ const featured = all.find((p) => p.featured) || all[0];
         <div class="start-heading">
           <h2 id="start-heading">W czym potrzebujesz pomocy?</h2>
           <p>
-            Wybierz to, co jest Ci najbliższe. W przewodnikach znajdziesz
-            kontakty z Sosnowca; artykuły są dla każdego.
+            Wybierz temat poradnika ogólnopolskiego. Jeśli szukasz konkretnego
+            kontaktu w Sosnowcu, skorzystaj z osobnego przewodnika powyżej.
           </p>
         </div>
         <div class="start-grid">
@@ -119,10 +121,6 @@ const featured = all.find((p) => p.featured) || all[0];
             </a>
           ))}
         </div>
-        <a class="safety-link" href="/sosnowiec/przemoc/">
-          Jeśli ktoś Cię krzywdzi — znajdź pomoc w związku z przemocą{" "}
-          <span aria-hidden="true">→</span>
-        </a>
       </section>
       <section class="unsure-path" aria-labelledby="unsure-heading">
         <div>
@@ -136,52 +134,6 @@ const featured = all.find((p) => p.featured) || all[0];
         <a class="button" href="/od-czego-zaczac/">
           Przejdź krok po kroku <span aria-hidden="true">→</span>
         </a>
-      </section>
-      <section class="home-directory" aria-labelledby="directory-heading">
-        <div class="section-top">
-          <div>
-            <span class="eyebrow">KONKRETNE MIEJSCA. JEDNO MIASTO.</span>
-            <h2 id="directory-heading">Gdzie zapytać w Sosnowcu?</h2>
-          </div>
-          <a class="text-link" href="/sosnowiec/?zakladka=mops">
-            MOPS, działy i inne instytucje <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <div class="home-contact-grid">
-          {contacts.map(
-            (p) =>
-              p && (
-                <article class="home-contact">
-                  <h3>{p.name}</h3>
-                  <p>{p.description}</p>
-                  {p.address && <p class="contact-address">{p.address}</p>}
-                  {p.phone && (
-                    <a
-                      class="contact-phone"
-                      href={"tel:" + p.phone.replace(/[^+\d]/g, "")}
-                    >
-                      Zadzwoń: {p.phone}
-                    </a>
-                  )}
-                  <a
-                    class="text-link"
-                    href={p.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Oficjalne informacje <span aria-hidden="true">↗</span>
-                  </a>
-                  <p class="verified-date">Dane sprawdzono: {p.verified_at}</p>
-                </article>
-              ),
-          )}
-        </div>
-        <p class="directory-note">
-          Przed wizytą potwierdź godziny i sposób obsługi.{" "}
-          <a href="/sosnowiec/blog/">
-            Czytaj też blog Sosnowiec <span aria-hidden="true">→</span>
-          </a>
-        </p>
       </section>
       <section class="home-editorial" aria-label="Wiedza o pomaganiu">
         {featured && (
@@ -248,7 +200,7 @@ const featured = all.find((p) => p.featured) || all[0];
       <section id="artykuly" class="articles">
         <div class="section-top">
           <div>
-            <div class="eyebrow">Z BLOGA</div>
+            <div class="eyebrow">PORADNIKI DLA CAŁEJ POLSKI</div>
             <h2>Warto wiedzieć</h2>
           </div>
           <a class="text-link" href="/blog/">
@@ -290,12 +242,3 @@ const featured = all.find((p) => p.featured) || all[0];
     <div class="container"><Questions items={config.faq} /></div>
   </main>
 </Base>
-
-<script>
-  if (
-    location.pathname === "/" &&
-    (window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as any).standalone)
-  )
-    location.replace("/aplikacja/");
-</script>

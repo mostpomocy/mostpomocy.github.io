@@ -12,7 +12,10 @@ const topics = rows("local_categories");
 const local = published().filter((p) => p.scope === "sosnowiec");
 ---
 
-<Base title="Pomoc w Sosnowcu — MOPS, instytucje i artykuły">
+<Base
+  title="Pomoc w Sosnowcu — MOPS, instytucje i artykuły"
+  topicFeed="/sosnowiec/feed.xml"
+>
   <main id="main" tabindex="-1" class="container inner-page sosnowiec-page">
     <span class="eyebrow">JEDNO MIASTO. KONKRETNE MIEJSCA.</span>
     <h1>
@@ -32,6 +35,12 @@ const local = published().filter((p) => p.scope === "sosnowiec");
         </p>
         <a class="button dark" href="/sosnowiec/blog/">
           Otwórz blog Sosnowiec
+        </a>
+        <a class="text-link" href="/sosnowiec/galeria/">
+          Zobacz galerie z Sosnowca →
+        </a>
+        <a class="text-link" href="/sosnowiec/feed.xml">
+          Obserwuj lokalne nowości przez RSS →
         </a>
         <nav class="local-topics" aria-label="Kategorie bloga Sosnowiec">
           {topics.map((t) => (

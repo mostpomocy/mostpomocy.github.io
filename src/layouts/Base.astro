@@ -11,6 +11,7 @@ interface Props {
   disableAnalytics?: boolean;
   canonical?: string;
   image?: string;
+  imageAlt?: string;
   kind?: string;
   topicFeed?: string;
   structured?: any;
@@ -22,6 +23,7 @@ const {
   disableAnalytics = false,
   canonical,
   image,
+  imageAlt,
   kind = "website",
   topicFeed,
   structured,
@@ -29,7 +31,7 @@ const {
 const config = settings();
 const url = canonicalURL(Astro.url.pathname, config.site_url, canonical);
 const fullTitle = title
-  ? title + " | " + config.title + " · " + config.author_name
+  ? title + " | " + config.title
   : config.title + " — " + config.author_name + " | Pomoc i praca socjalna";
 const desc = searchDescription(description, config.description);
 const robots =
@@ -58,7 +60,11 @@ const data = [
       sameAs: config.social_profiles,
     },
   },
-  ...(structured ? [structured] : []),
+  ...(structured
+    ? Array.isArray(structured)
+      ? structured
+      : [structured]
+    : []),
 ];
 ---
 
@@ -73,8 +79,6 @@ const data = [
     <link rel="canonical" href={url} />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/app-192.png" />
     <meta name="theme-color" content="#174d3e" />
     <link
       rel="alternate"
@@ -120,7 +124,11 @@ const data = [
     />
     <meta
       property="og:image:alt"
-      content={title || "MostPomocy — Igor Pabiańczyk. O pomaganiu, po ludzku."}
+      content={imageAlt || title || "MostPomocy — o pomaganiu po ludzku"}
+    />
+    <meta
+      name="twitter:image:alt"
+      content={imageAlt || title || "MostPomocy — o pomaganiu po ludzku"}
     />
     {(!image || image.startsWith("/og/")) && (
       <>
@@ -186,25 +194,33 @@ const data = [
         ))}
     <slot />
     <Footer note={config.footer_note} />
-    <nav class="app-bottom" aria-label="Nawigacja aplikacji">
-      <a href="/aplikacja/">Start</a>
-      <a href="/szukaj/">Szukaj</a>
-      <a href="/zapisane/">Teczka</a>
-      <a href="/nowosci/">Nowości</a>
-    </nav>
+    <script>
+      void (async () => {
+        if ("serviceWorker" in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          const obsolete = registrations.filter((registration) =>
+            [registration.active, registration.waiting, registration.installing]
+              .filter(Boolean)
+              .some(
+                (worker) => new URL(worker!.scriptURL).pathname === "/sw.js",
+              ),
+          );
+          await Promise.all(obsolete.map((registration) => registration.unregister()));
+        }
+        if ("caches" in window)
+          await Promise.all(
+            ["mostpomocy-shell-v2", "mostpomocy-saved-v1"].map((cache) =>
+              caches.delete(cache),
+            ),
+          );
+        localStorage.removeItem("mp-saved-pages-v1");
+      })().catch((error) =>
+        console.error("Nie udało się usunąć starej funkcji offline.", error),
+      );
+    </script>
     {!disableAnalytics && (
       <Consent measurementId={config.ga_measurement_id} client:load />
     )}
-    <script>
-      if (
-        "serviceWorker" in navigator &&
-        !location.pathname.startsWith("/admin")
-      ) {
-        window.addEventListener("load", () =>
-          navigator.serviceWorker.register("/sw.js").catch(() => {}),
-        );
-      }
-    </script>
     <script>
       document.addEventListener("click", (event) => {
         const link = (event.target as Element)?.closest('a[href^="#"]');

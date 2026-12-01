@@ -1,0 +1,42 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { galleryPath, rows } from "../../../lib/content";
+import { visible } from "../../../lib/schema.mjs";
+const albums = rows("galleries").filter(
+  (album) => visible(album) && album.scope === "sosnowiec",
+);
+---
+
+<Base
+  title="Galerie zdjęć z Sosnowca"
+  description="Zdjęcia z lokalnych działań i inicjatyw w Sosnowcu."
+  topicFeed="/sosnowiec/feed.xml"
+>
+  <main id="main" class="container inner-page" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Okruszki">
+      <a href="/sosnowiec/">Sosnowiec</a> / Galerie
+    </nav>
+    <span class="eyebrow">LOKALNE DZIAŁANIA</span>
+    <h1>Galerie z Sosnowca.</h1>
+    <div class="content-tiles">
+      {albums.map((album) => (
+        <a class="editorial-link" href={galleryPath(album)}>
+          {album.images[0] && (
+            <img
+              src={album.images[0].src}
+              alt={album.images[0].alt}
+              loading="lazy"
+            />
+          )}
+          <strong>{album.title}</strong>
+          <span>{album.excerpt}</span>
+        </a>
+      ))}
+    </div>
+    {!albums.length && (
+      <p class="info-box">
+        Lokalne galerie pojawią się po dodaniu zdjęć w redakcji.
+      </p>
+    )}
+  </main>
+</Base>

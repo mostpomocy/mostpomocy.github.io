@@ -1,8 +1,11 @@
 ---
 import Questions from "../../components/Questions.astro";
-import OfflineSave from "../../components/OfflineSave.astro";
 import Base from "../../layouts/Base.astro";
 import {
+  galleryPath,
+  pages,
+  placePath,
+  postAuthor,
   published,
   rows,
   settings,
@@ -10,12 +13,13 @@ import {
   date,
   readingTime,
   siteURL,
+  pagePath,
 } from "../../lib/content";
+import type { GalleryImage } from "../../lib/content";
 import { ArticleCard } from "../../components/ui";
 import { ArticleActions } from "../../components/article-actions";
 import { visible } from "../../lib/schema.mjs";
 import ContentTiles from "../../components/ContentTiles.astro";
-import { postAuthor, placePath, pages, pagePath } from "../../lib/content";
 export function getStaticPaths() {
   return (
     import.meta.env.DEV
@@ -37,15 +41,29 @@ const initials = authorName
   .map((n: string) => n[0])
   .slice(0, 2)
   .join("");
-const places = rows("places").filter(
-  (p) => p.status === "published" && post.related_place_ids.includes(p.id),
-);
-const categories = rows("categories");
-const category = categories.find((c) => c.id === post.category_id);
+const isLocal = post.scope === "sosnowiec";
+const places = isLocal
+  ? rows("places").filter(
+      (p) => p.status === "published" && post.related_place_ids.includes(p.id),
+    )
+  : [];
+const categories = rows(isLocal ? "local_categories" : "categories");
+const categoryId = isLocal ? post.local_category_id : post.category_id;
+const category = categories.find((c) => c.id === categoryId);
+const categoryUrl = category
+  ? (isLocal ? "/sosnowiec/kategorie/" : "/kategorie/") + category.slug + "/"
+  : isLocal ? "/sosnowiec/blog/" : "/blog/";
 const tags = rows("tags").filter((t) => post.tags.includes(t.id));
+const galleries = rows("galleries").filter(
+  (gallery) =>
+    visible(gallery) &&
+    gallery.scope === (isLocal ? "sosnowiec" : "general") &&
+    ((post.gallery_ids || []).includes(gallery.id) ||
+      (gallery.related_post_ids || []).includes(post.id)),
+);
 const { body, toc } = prepareBody(post.body);
 const related = published()
-  .filter((p) => p.id !== post.id)
+  .filter((p) => p.id !== post.id && p.scope === post.scope)
   .map((p) => ({
     post: p,
     score:
@@ -57,7 +75,11 @@ const related = published()
 const sources = post.sources
   .split("\n")
   .filter((s: string) => /^https:\/\//.test(s));
-const hubs = pages().filter((page) => post.related_page_ids.includes(page.id));
+const hubs = pages().filter(
+  (page) =>
+    post.related_page_ids.includes(page.id) &&
+    page.section === (isLocal ? "sosnowiec" : "general"),
+);
 const canonical = post.canonical_url || siteURL("/artykuly/" + post.slug + "/");
 const structured = {
   "@context": "https://schema.org",
@@ -81,7 +103,34 @@ const structured = {
   isAccessibleForFree: true,
   image: [
     new URL(post.image || "/og/" + post.slug + ".png", config.site_url).href,
+    ...galleries.flatMap((gallery) =>
+      gallery.images.slice(0, 5).map((image: GalleryImage) =>
+        new URL(image.src, config.site_url).href,
+      ),
+    ),
   ],
+  articleBody: body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 5000),
+};
+const breadcrumbs = [
+  { name: "Strona główna", item: siteURL("/") },
+  {
+    name: isLocal ? "Sosnowiec" : "Artykuły",
+    item: siteURL(isLocal ? "/sosnowiec/" : "/blog/"),
+  },
+  ...(category
+    ? [{ name: category.name, item: siteURL(categoryUrl) }]
+    : []),
+  { name: post.title, item: canonical },
+];
+const breadcrumbStructured = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: breadcrumbs.map((crumb, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: crumb.name,
+    item: crumb.item,
+  })),
 };
 ---
 
@@ -90,9 +139,11 @@ const structured = {
   description={post.seo_description || post.excerpt}
   canonical={canonical}
   image={post.image || "/og/" + post.slug + ".png"}
+  imageAlt={post.image_alt}
+  topicFeed={isLocal ? "/sosnowiec/feed.xml" : "/feed.xml"}
   noindex={post.noindex || !visible(post)}
   kind="article"
-  structured={structured}
+  structured={[structured, breadcrumbStructured]}
 >
   <main id="main" tabindex="-1" class="container article-page">
     {!visible(post) && (
@@ -102,11 +153,13 @@ const structured = {
       </p>
     )}
     <nav class="breadcrumbs" aria-label="Okruszki">
-      <a href="/blog/">Blog</a> /{" "}
-      <a href={"/kategorie/" + category?.slug + "/"}>{category?.name}</a>
+      <a href={isLocal ? "/sosnowiec/blog/" : "/blog/"}>
+        {isLocal ? "Sosnowiec" : "Artykuły"}
+      </a>
+      {category && <> / <a href={categoryUrl}>{category.name}</a></>}
     </nav>
     <header class="article-heading">
-      {post.scope === "sosnowiec" && (
+      {isLocal && (
         <a class="local-badge" href="/sosnowiec/?zakladka=artykuly">
           Z Sosnowca ↗
         </a>
@@ -132,7 +185,13 @@ const structured = {
       </div>
       <nav class="article-tags" aria-label="Tagi artykułu">
         {tags.map((t) => (
-          <a href={"/tagi/" + t.slug + "/"}>#{t.name}</a>
+          <a
+            href={
+              (isLocal ? "/sosnowiec/tagi/" : "/tagi/") + t.slug + "/"
+            }
+          >
+            #{t.name}
+          </a>
         ))}
       </nav>
     </header>
@@ -170,25 +229,23 @@ const structured = {
         </div>
       </section>
     )}
-    <OfflineSave url={`/artykuly/${post.slug}/`} title={post.title} />
     <div class="reading-layout">
-      <aside class="reading-aside" aria-label="Nawigacja po artykule">
-        {post.toc && toc.length > 1 && (
-          <nav class="article-toc" aria-label="Spis treści">
-            <span class="eyebrow">W TYM TEKŚCIE</span>
-            <ol>
-              {toc.map((t) => (
-                <li>
-                  <a href={"#" + t.id}>{t.title}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-        <ArticleActions client:load />
-      </aside>
       <article class="prose">
         <div set:html={body} />
+        {galleries.length > 0 && (
+          <section aria-label="Galerie powiązane z artykułem">
+            <h2>Galerie zdjęć</h2>
+            <div class="content-tiles">
+              {galleries.map((gallery) => (
+                <a class="editorial-link" href={galleryPath(gallery)}>
+                  <strong>{gallery.title}</strong>
+                  <span>{gallery.excerpt || "Zobacz zdjęcia z tego tematu."}</span>
+                  <span aria-hidden="true">Otwórz galerię →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
         {post.images.length > 0 && (
           <section
             class="article-gallery"
@@ -240,6 +297,23 @@ const structured = {
           </div>
         </div>
       </article>
+      <aside class="reading-aside" aria-label="Nawigacja po artykule">
+        {post.toc && toc.length > 1 && (
+          <details class="article-toc">
+            <summary>Spis treści ({toc.length})</summary>
+            <nav aria-label="Spis treści artykułu">
+              <ol>
+                {toc.map((t) => (
+                  <li>
+                    <a href={"#" + t.id}>{t.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+        )}
+        <ArticleActions client:load />
+      </aside>
     </div>
     <section class="related">
       <span class="eyebrow">POŁĄCZONE TEMATY</span>

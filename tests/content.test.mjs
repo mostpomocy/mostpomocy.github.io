@@ -53,6 +53,7 @@ test("treść usuwa skrypty, obsługę zdarzeń i niebezpieczne adresy", () => {
 });
 test("galeria artykułu akceptuje zdjęcia i odrzuca puste lub nadmiarowe wpisy", () => {
   assert.deepEqual(clean("posts", post).images, []);
+  assert.deepEqual(clean("posts", post).gallery_ids, []);
   const images = [
     { src: "/uploads/zdjecie.jpg", alt: "Opis", caption: "Podpis" },
   ];
@@ -65,6 +66,20 @@ test("galeria artykułu akceptuje zdjęcia i odrzuca puste lub nadmiarowe wpisy"
       ...post,
       images: Array.from({ length: 21 }, () => images[0]),
     }),
+  );
+});
+test("galerie mają jawny zasięg i listę powiązanych artykułów", () => {
+  const album = clean("galleries", {
+    id: "galeria-test",
+    title: "Galeria testowa",
+    slug: "galeria-test",
+    images: [],
+  });
+  assert.equal(album.scope, "general");
+  assert.deepEqual(album.related_post_ids, []);
+  assert.equal(
+    clean("galleries", { ...album, scope: "sosnowiec" }).scope,
+    "sosnowiec",
   );
 });
 test("podstrona nie może zająć adresu bloga lub panelu", () => {

@@ -1,10 +1,10 @@
 import { discoverable, settings, siteURL, xml } from "../lib/discovery";
-import { rows, pagePath, type RecordData } from "../lib/content";
+import { rows, galleryPath, pagePath, type RecordData } from "../lib/content";
 export function GET() {
   const documents: (RecordData & {path: string})[] = [
     ...rows('posts').map(p => ({ ...p, path: `/artykuly/${p.slug}/` })),
     ...rows('pages').map(p => ({ ...p, path: pagePath(p) })),
-    ...rows('galleries').map(p => ({ ...p, path: `/galeria/${p.slug}/` })),
+    ...rows('galleries').map(p => ({ ...p, path: galleryPath(p) })),
     ...rows('events').map(p => ({ ...p, path: `/wydarzenia/${p.slug}/` })),
   ];
   const byPath = new Map(documents.map(p => [p.path, p]));
