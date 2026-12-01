@@ -1,0 +1,92 @@
+---
+import Base from "../layouts/Base.astro";
+import { galleryPath, published, siteURL } from "../lib/content";
+import type { GalleryImage } from "../lib/content";
+const { album, local = false } = Astro.props;
+const path = galleryPath(album);
+const relatedPosts = published().filter(
+  (post) =>
+    post.scope === (local ? "sosnowiec" : "general") &&
+    ((post.gallery_ids || []).includes(album.id) ||
+      (album.related_post_ids || []).includes(post.id)),
+);
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "ImageGallery",
+  name: album.title,
+  description: album.excerpt,
+  url: siteURL(path),
+  image: album.images.map((image: GalleryImage) => siteURL(image.src)),
+  inLanguage: "pl-PL",
+};
+---
+
+<Base
+  title={album.seo_title || album.title}
+  description={album.seo_description || album.excerpt}
+  noindex={album.noindex}
+  image={album.images[0]?.src}
+  imageAlt={album.images[0]?.alt}
+  topicFeed={local ? "/sosnowiec/feed.xml" : "/feed.xml"}
+  structured={structured}
+>
+  <main id="main" class="container inner-page" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Okruszki">
+      <a href={local ? "/sosnowiec/" : "/"}>{local ? "Sosnowiec" : "Strona główna"}</a>
+      {" / "}
+      <a href={local ? "/sosnowiec/galeria/" : "/galeria/"}>Galerie</a>
+    </nav>
+    <h1>{album.title}</h1>
+    <p class="lead">{album.excerpt}</p>
+    {relatedPosts.length > 0 && (
+      <section class="related" aria-label="Artykuły powiązane z galerią">
+        <h2>Artykuły powiązane z galerią</h2>
+        <div class="content-tiles">
+          {relatedPosts.map((post) => (
+            <a class="editorial-link" href={`/artykuly/${post.slug}/`}>
+              <strong>{post.title}</strong>
+              <span>{post.excerpt}</span>
+              <span aria-hidden="true">Przeczytaj artykuł →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    <div class="gallery-grid">
+      {album.images.map((image: GalleryImage) => (
+        <figure>
+          <a href={image.src} data-enlarge>
+            <img src={image.src} alt={image.alt} loading="lazy" />
+          </a>
+          <figcaption>
+            {image.caption}
+            {image.credit && <small>Autor / źródło: {image.credit}</small>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <dialog id="gallery-view">
+      <form method="dialog">
+        <button class="button">Zamknij zdjęcie</button>
+      </form>
+      <img alt="" />
+      <p></p>
+    </dialog>
+  </main>
+</Base>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#gallery-view");
+  document.querySelectorAll<HTMLAnchorElement>("[data-enlarge]").forEach((a) =>
+    a.addEventListener("click", (event) => {
+      if (!dialog) return;
+      event.preventDefault();
+      const source = a.querySelector("img")!;
+      const image = dialog.querySelector("img")!;
+      image.src = a.href;
+      image.alt = source.alt;
+      dialog.querySelector("p")!.textContent =
+        a.closest("figure")?.querySelector("figcaption")?.textContent || "";
+      dialog.showModal();
+    }),
+  );
+</script>

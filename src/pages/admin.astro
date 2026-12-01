@@ -54,6 +54,14 @@ const cms = `https://app.pagescms.org/${config.repository}/${config.branch}`;
         <a class="button dark" href={cms + "/collection/posts/new"}>
           + Nowy artykuł
         </a>
+        <a
+          class="button"
+          href={cms + "/collection/tags/new"}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          + Nowy tag
+        </a>
         <a class="button" href={cms + "/collection/pages/new"}>
           + Nowa podstrona
         </a>
@@ -100,8 +108,8 @@ const cms = `https://app.pagescms.org/${config.repository}/${config.branch}`;
         <a class="editorial-link" href={cms + "/collection/tags"}>
           <strong>Tagi</strong>
           <span>
-            Krótkie tematy łączące teksty. W artykułach wybieraj kilka najlepiej
-            pasujących.
+            Dodawaj tagi z szybkiego działania u góry panelu. W artykule wybierz
+            kilka pasujących tematów.
           </span>
         </a>
         <a class="editorial-link" href={cms + "/collection/categories"}>

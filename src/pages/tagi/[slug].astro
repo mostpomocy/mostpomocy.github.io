@@ -9,7 +9,9 @@ export function getStaticPaths() {
   }));
 }
 const { tag } = Astro.props;
-const posts = published().filter((p) => p.tags?.includes(tag.id));
+const posts = published().filter(
+  (p) => p.scope !== "sosnowiec" && p.tags?.includes(tag.id),
+);
 ---
 
 <Base

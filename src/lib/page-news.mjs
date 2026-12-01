@@ -1,10 +1,10 @@
 export function pageArticles(page, posts) {
   return posts.filter(
     (post) =>
-      (post.related_page_ids || []).includes(page.id) ||
-      (page.related_category_id &&
-        post.category_id === page.related_category_id &&
-        (page.section !== "sosnowiec" || post.scope === "sosnowiec")),
+      post.scope === (page.section === "sosnowiec" ? "sosnowiec" : "general") &&
+      ((post.related_page_ids || []).includes(page.id) ||
+        (page.related_category_id &&
+          post.category_id === page.related_category_id)),
   );
 }
 export function renderRSS({ title, description, site, feed, items }) {

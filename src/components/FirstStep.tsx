@@ -55,7 +55,8 @@ export function FirstStep() {
               <a href="/kategorie/kiedy-jest-trudno/">Kiedy jest trudno ↗</a>
               <a href="/zdrowie-psychiczne/">Zdrowie psychiczne ↗</a>
               <a href="/sosnowiec/przemoc/">
-                Jeśli ktoś Cię krzywdzi — pomoc w Sosnowcu ↗
+                Jeśli szukasz lokalnej pomocy w Sosnowcu w związku z przemocą
+                ↗
               </a>
               <a href="/wsparcie-onkologiczne/">W chorobie nowotworowej ↗</a>
             </>

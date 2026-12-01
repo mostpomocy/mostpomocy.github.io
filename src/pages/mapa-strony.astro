@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { discoverable } from '../lib/discovery';
-import { rows, pagePath } from '../lib/content';
+import { rows, galleryPath, pagePath } from '../lib/content';
 const titles = new Map<string,string>([
   ['/', 'Strona główna'], ['/blog/', 'Blog'], ['/mapa-strony/', 'Mapa strony'],
   ...rows('posts').map(p => [`/artykuly/${p.slug}/`, p.title] as [string,string]),
   ...rows('pages').map(p => [pagePath(p), p.title] as [string,string]),
+  ...rows('galleries').map(p => [galleryPath(p), p.title] as [string,string]),
   ...rows('places').map(p => [`/sosnowiec/instytucje/${p.slug || p.id}/`, p.name] as [string,string]),
 ]);
 const groups = [

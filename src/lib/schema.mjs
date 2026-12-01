@@ -159,6 +159,7 @@ const schemas = {
     cover_style: z.enum(["sage", "sand", "lilac", "rose"]).default("sage"),
     related_page_ids: z.array(text).default([]),
     related_place_ids: z.array(text).max(12).default([]),
+    gallery_ids: z.array(text).max(12).default([]),
     featured: z.boolean().default(false),
     toc: z.boolean().default(true),
     image: url.default(""),
@@ -298,6 +299,7 @@ const schemas = {
     ...base,
     title: text.min(3).max(200),
     slug,
+    scope: z.enum(["general", "sosnowiec"]).default("general"),
     excerpt: text.max(600).default(""),
     images: z
       .array(
@@ -312,6 +314,7 @@ const schemas = {
       )
       .max(60)
       .default([]),
+    related_post_ids: z.array(text).default([]),
     ...seo,
     ...publication,
   }),

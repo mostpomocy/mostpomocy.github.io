@@ -1,17 +1,24 @@
 ---
 import { visible } from "../lib/schema.mjs";
-import { published, pages, rows, pagePath, placePath } from "../lib/content";
+import {
+  galleryPath,
+  published,
+  pages,
+  rows,
+  pagePath,
+  placePath,
+} from "../lib/content";
 const entries = [
   ...published().map((p) => ({
     title: p.title,
     url: `/artykuly/${p.slug}/`,
-    type: "Artykuł",
+    type: p.scope === "sosnowiec" ? "Artykuł · Sosnowiec" : "Artykuł · cała Polska",
     text: p.excerpt + " " + p.body.replace(/<[^>]*>/g, " "),
   })),
   ...pages().map((p) => ({
     title: p.title,
     url: pagePath(p),
-    type: "Podstrona",
+    type: p.section === "sosnowiec" ? "Podstrona · Sosnowiec" : "Podstrona · cała Polska",
     text: p.excerpt + " " + p.body.replace(/<[^>]*>/g, " "),
   })),
   ...rows("places")
@@ -19,7 +26,7 @@ const entries = [
     .map((p) => ({
       title: p.name,
       url: placePath(p),
-      type: "Miejsce pomocy",
+      type: "Miejsce pomocy · Sosnowiec",
       text:
         (p.section === "mops" ? "MOPS " : "") +
         p.description +
@@ -40,8 +47,8 @@ const entries = [
     .filter((e) => visible(e))
     .map((e) => ({
       title: e.title,
-      url: `/galeria/${e.slug}/`,
-      type: "Galeria",
+      url: galleryPath(e),
+      type: e.scope === "sosnowiec" ? "Galeria · Sosnowiec" : "Galeria · cała Polska",
       text: e.excerpt,
     })),
 ];
@@ -61,8 +68,8 @@ const entries = [
     </button>
   </div>
   <p role="status" data-search-status>
-    Wyszukiwanie działa na tym urządzeniu. Treść pytania nie jest wysyłana do
-    wyszukiwarki.
+    Wyszukiwanie obejmuje całą stronę, w tym osobne materiały ogólnopolskie i
+    sosnowieckie. Treść pytania nie jest wysyłana do wyszukiwarki.
   </p>
   <div class="content-tiles" data-results></div>
 </form>

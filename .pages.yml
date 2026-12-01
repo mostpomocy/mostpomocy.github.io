@@ -56,7 +56,7 @@ content:
           regex: ^[a-z0-9]+(-[a-z0-9]+)*$
           message: Użyj małych liter, cyfr i myślników.
       - name: category_id
-        label: Kategoria bloga ogólnego
+        label: Główny temat artykułu
         type: reference
         options:
           collection: categories
@@ -65,7 +65,7 @@ content:
           label: "{fields.name}"
           multiple: false
       - name: local_category_id
-        label: Kategoria bloga Sosnowiec (dla lokalnych artykułów)
+        label: Kategoria w Sosnowcu (tylko dla lokalnych artykułów)
         type: reference
         options:
           collection: local_categories
@@ -75,6 +75,7 @@ content:
           multiple: false
       - name: tags
         label: Tagi
+        description: Wybierz istniejące tagi. Nowy tag utworzysz z szybkiego działania „Nowy tag” w panelu redakcji.
         type: reference
         options:
           collection: tags
@@ -83,15 +84,16 @@ content:
           label: "{fields.name}"
           multiple: true
       - name: scope
-        label: Publikacja
+        label: Zasięg artykułu
         type: select
         default: general
+        description: Wybierz, gdzie artykuł ma się pojawić. Treści ogólnopolskie i lokalne są wyświetlane osobno.
         options:
           values:
             - name: general
-              label: Blog ogólny
+              label: Ogólnopolski
             - name: sosnowiec
-              label: Blog + Z Sosnowca
+              label: Lokalny — Sosnowiec
       - name: excerpt
         label: Wprowadzenie
         type: text
@@ -104,6 +106,68 @@ content:
           format: html
           media: images
           switcher: true
+      - name: image
+        label: Zdjęcie główne
+        type: image
+        options:
+          media: images
+      - name: image_alt
+        label: Opis alternatywny zdjęcia
+        type: string
+      - name: gallery_ids
+        label: Powiązane galerie
+        type: reference
+        description: Wybierz galerie zdjęć, które mają być widoczne przy artykule.
+        options:
+          collection: galleries
+          search: fields.title
+          value: "{fields.id}"
+          label: "{fields.title}"
+          multiple: true
+      - &a5
+        name: status
+        label: Status
+        type: select
+        default: draft
+        options:
+          values:
+            - name: draft
+              label: Szkic
+            - name: published
+              label: Opublikowany
+            - name: scheduled
+              label: Zaplanowany
+            - name: trashed
+              label: Kosz
+      - &a6
+        name: published_at
+        label: Termin publikacji (UTC)
+        type: date
+        description: Ten kreator zapisuje godzinę jako UTC. Dla godziny polskiej odejmij 1 godzinę zimą lub 2 latem (np. 17:35 w listopadzie wpisz jako 16:35). Przyszły termin wstrzymuje publikację także przy statusie Opublikowany.
+        required: true
+        options:
+          time: true
+          format: yyyy-MM-dd'T'HH:mm:ss.SSSXXX
+      - &a7
+        name: updated_at
+        label: Data aktualizacji (UTC)
+        type: date
+        options:
+          time: true
+          format: yyyy-MM-dd'T'HH:mm:ss.SSSXXX
+      - name: author
+        label: Autor
+        type: string
+        default: Igor Pabiańczyk
+      - name: author_id
+        label: Profil autora (opcjonalnie, ma pierwszeństwo przed wpisanym nazwiskiem)
+        type: reference
+        options:
+          collection: authors
+          search: fields.name
+          value: "{fields.id}"
+          label: "{fields.name}"
+          multiple: false
       - &a4
         name: faq
         label: Pytania i odpowiedzi
@@ -180,16 +244,8 @@ content:
           value: "{fields.id}"
           label: "{fields.name}"
           multiple: true
-      - name: image
-        label: Zdjęcie główne
-        type: image
-        options:
-          media: images
-      - name: image_alt
-        label: Opis alternatywny zdjęcia
-        type: string
       - name: images
-        label: Galeria zdjęć w artykule
+        label: Dodatkowe zdjęcia w artykule
         type: object
         list:
           collapsible:
@@ -208,50 +264,6 @@ content:
           - name: caption
             label: Podpis
             type: string
-      - name: author
-        label: Autor
-        type: string
-        default: Igor Pabiańczyk
-      - name: author_id
-        label: Profil autora (opcjonalnie, ma pierwszeństwo przed wpisanym nazwiskiem)
-        type: reference
-        options:
-          collection: authors
-          search: fields.name
-          value: "{fields.id}"
-          label: "{fields.name}"
-          multiple: false
-      - &a5
-        name: status
-        label: Status
-        type: select
-        default: draft
-        options:
-          values:
-            - name: draft
-              label: Szkic
-            - name: published
-              label: Opublikowany
-            - name: scheduled
-              label: Zaplanowany
-            - name: trashed
-              label: Kosz
-      - &a6
-        name: published_at
-        label: Termin publikacji (UTC)
-        type: date
-        description: Ten kreator zapisuje godzinę jako UTC. Dla godziny polskiej odejmij 1 godzinę zimą lub 2 latem (np. 17:35 w listopadzie wpisz jako 16:35). Przyszły termin wstrzymuje publikację także przy statusie Opublikowany.
-        required: true
-        options:
-          time: true
-          format: yyyy-MM-dd'T'HH:mm:ss.SSSXXX
-      - &a7
-        name: updated_at
-        label: Data aktualizacji (UTC)
-        type: date
-        options:
-          time: true
-          format: yyyy-MM-dd'T'HH:mm:ss.SSSXXX
       - name: featured
         label: Wyróżnij na głównej
         type: boolean
@@ -287,6 +299,7 @@ content:
       primary: title
       fields:
         - title
+        - scope
         - status
         - category_id
         - published_at
@@ -732,6 +745,16 @@ content:
         type: string
         required: true
       - *a2
+      - name: scope
+        label: Zasięg galerii
+        type: select
+        default: general
+        options:
+          values:
+            - name: general
+              label: Ogólnopolska
+            - name: sosnowiec
+              label: Lokalna — Sosnowiec
       - name: excerpt
         label: Opis
         type: text
@@ -759,6 +782,16 @@ content:
           - name: credit
             label: Autor / źródło i prawa do zdjęcia
             type: string
+      - name: related_post_ids
+        label: Powiązane artykuły
+        type: reference
+        description: Wybierz artykuły o tym samym zasięgu co galeria.
+        options:
+          collection: posts
+          search: fields.title
+          value: "{fields.id}"
+          label: "{fields.title}"
+          multiple: true
       - *a5
       - *a6
       - *a7

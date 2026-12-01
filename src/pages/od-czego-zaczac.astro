@@ -14,6 +14,11 @@ import { FirstStep } from "../components/FirstStep";
     <p class="lead narrow">
       Nie ma tu testu ani oceny. Wybierz zdanie, które jest Ci teraz najbliższe.
     </p>
+    <aside class="emergency-note" aria-label="Pomoc w nagłym zagrożeniu">
+      <strong>Bezpośrednie zagrożenie życia lub zdrowia?</strong>
+      <span>Zadzwoń pod numer alarmowy</span>
+      <a href="tel:112">112</a>
+    </aside>
     <FirstStep client:load />
     <noscript>
       <p>
@@ -29,6 +34,9 @@ import { FirstStep } from "../components/FirstStep";
       </p>
       <a class="text-link" href="/moja-kartka/">
         Moja kartka przed rozmową ↗
+      </a>
+      <a class="text-link" href="/sosnowiec/">
+        Szukasz lokalnych kontaktów w Sosnowcu? →
       </a>
     </aside>
   </main>

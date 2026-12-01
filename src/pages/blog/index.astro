@@ -3,19 +3,21 @@ import Follow from "../../components/Follow.astro";
 import Base from "../../layouts/Base.astro";
 import ArticleList from "../../components/ArticleList.astro";
 import { rows, published } from "../../lib/content";
-const tags = rows("tags");
-const all = published();
+const all = published().filter((p) => p.scope !== "sosnowiec");
+const tags = rows("tags").filter((t) =>
+  all.some((p) => p.tags?.includes(t.id)),
+);
 ---
 
 <Base title="Blog — artykuły i poradniki">
   <main id="main" tabindex="-1" class="container inner-page blog-page">
-    <span class="eyebrow">CZYTELNIA MOSTPOMOCY</span>
+    <span class="eyebrow">PORADNIKI DLA CAŁEJ POLSKI</span>
     <h1>
       Wiedza na <em>Twoją chwilę.</em>
     </h1>
     <p class="lead narrow">
-      Wybierz temat, tag albo po prostu sprawdź, co Cię zaciekawi. Wszystkie
-      teksty dostępne są również bez wyszukiwania.
+      Poradniki i artykuły ogólnopolskie. Lokalne kontakty i teksty z miasta
+      znajdziesz w osobnym <a href="/sosnowiec/">przewodniku Sosnowca</a>.
     </p>
     <ArticleList />
     <section class="tag-cloud" aria-label="Przeglądaj tagi">
