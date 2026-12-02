@@ -55,7 +55,11 @@ test("galeria artykułu akceptuje zdjęcia i odrzuca puste lub nadmiarowe wpisy"
   assert.deepEqual(clean("posts", post).images, []);
   assert.deepEqual(clean("posts", post).gallery_ids, []);
   const images = [
-    { src: "/uploads/zdjecie.jpg", alt: "Opis", caption: "Podpis" },
+    {
+      src: "/uploads/files/III gala Pieczy Zastępczej w Sosnowcu/20c41f99552f60a8c6cbd0de.jpg",
+      alt: "Opis",
+      caption: "Podpis",
+    },
   ];
   assert.deepEqual(clean("posts", { ...post, images }).images, images);
   assert.throws(() =>
@@ -73,10 +77,16 @@ test("galerie mają jawny zasięg i listę powiązanych artykułów", () => {
     id: "galeria-test",
     title: "Galeria testowa",
     slug: "galeria-test",
-    images: [],
+    images: [
+      {
+        src: "/uploads/files/III gala Pieczy Zastępczej w Sosnowcu/20c41f99552f60a8c6cbd0de.jpg",
+        alt: "Opis zdjęcia z galerii",
+      },
+    ],
   });
   assert.equal(album.scope, "general");
   assert.deepEqual(album.related_post_ids, []);
+  assert.match(album.images[0].src, /Zastępczej w Sosnowcu/);
   assert.equal(
     clean("galleries", { ...album, scope: "sosnowiec" }).scope,
     "sosnowiec",

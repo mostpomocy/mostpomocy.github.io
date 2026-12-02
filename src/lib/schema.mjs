@@ -80,7 +80,7 @@ const url = z
   .string()
   .refine(
     (v) =>
-      !v || /^https:\/\//.test(v) || /^\/uploads\/[a-zA-Z0-9._/-]+$/.test(v),
+      !v || /^https:\/\//.test(v) || /^\/uploads\/[\p{L}\p{N}._/ -]+$/u.test(v),
     "Wymagany adres HTTPS lub zdjęcie z biblioteki",
   );
 const base = {
@@ -300,15 +300,15 @@ const schemas = {
     title: text.min(3).max(200),
     slug,
     scope: z.enum(["general", "sosnowiec"]).default("general"),
-    excerpt: text.max(600).default(""),
+    excerpt: text.max(1200).default(""),
     images: z
       .array(
         z.object({
           src: text.regex(
-            /^\/uploads\/[a-zA-Z0-9._/-]+\.(png|jpg|jpeg|webp)$/i,
+            /^\/uploads\/[\p{L}\p{N}._/ -]+\.(png|jpg|jpeg|webp)$/iu,
           ),
           alt: text.min(3).max(300),
-          caption: text.max(500).default(""),
+          caption: text.max(800).default(""),
           credit: text.max(300).default(""),
         }),
       )
