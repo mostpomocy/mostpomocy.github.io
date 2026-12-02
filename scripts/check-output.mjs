@@ -135,15 +135,47 @@ for (const post of all.posts.filter((p) => visible(p))) {
       `Zdjęcia nie są u góry: ${post.title}`,
     );
   }
-  if (post.images.length) {
-    const galleryPosition = html.indexOf('class="article-gallery"');
+  const relatedGalleries = all.galleries.filter(
+    (gallery) =>
+      visible(gallery) &&
+      gallery.scope === post.scope &&
+      ((post.gallery_ids || []).includes(gallery.id) ||
+        (gallery.related_post_ids || []).includes(post.id)),
+  );
+  const expectedPhotoCount = new Set(
+    [
+      ...post.images,
+      ...relatedGalleries.flatMap((gallery) => gallery.images),
+    ].map((image) => image.src),
+  ).size;
+  const articleGalleries = [...html.matchAll(/class="photo-gallery"/g)];
+  assert.equal(articleGalleries.length, expectedPhotoCount ? 1 : 0, post.title);
+  if (expectedPhotoCount) {
+    const galleryPosition = articleGalleries[0].index ?? -1;
     const bodyPosition = html.indexOf('<article class="prose">');
-    assert.ok(galleryPosition >= 0, `Brak galerii zdjęć: ${post.title}`);
     assert.ok(
       galleryPosition > bodyPosition,
       `Galeria nie jest pod treścią: ${post.title}`,
     );
+    assert.equal(
+      (html.match(/data-photo-index=/g) || []).length,
+      expectedPhotoCount,
+      `Nie wszystkie zdjęcia są w podglądzie galerii: ${post.title}`,
+    );
+    assert.match(html, /data-photo-previous/);
+    assert.match(html, /data-photo-next/);
   }
+}
+for (const gallery of all.galleries.filter((item) => visible(item))) {
+  const route = `${gallery.scope === "sosnowiec" ? "sosnowiec/" : ""}galeria/${gallery.slug}`;
+  const html = fs.readFileSync(`dist/${route}/index.html`, "utf8");
+  assert.equal(
+    (html.match(/data-photo-index=/g) || []).length,
+    gallery.images.length,
+    `Nie wszystkie zdjęcia są w podglądzie galerii: ${gallery.title}`,
+  );
+  assert.match(html, /data-photo-previous/);
+  assert.match(html, /data-photo-next/);
 }
 assert.ok(!fs.existsSync("dist/sw.js"));
 assert.ok(!fs.existsSync("dist/manifest.webmanifest"));

@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { galleryPath, published, siteURL } from "../lib/content";
 import type { GalleryImage } from "../lib/content";
+import PhotoGallery from "./PhotoGallery.astro";
 const { album, local = false } = Astro.props;
 const path = galleryPath(album);
 const relatedPosts = published().filter(
@@ -52,41 +53,6 @@ const structured = {
         </div>
       </section>
     )}
-    <div class="gallery-grid">
-      {album.images.map((image: GalleryImage) => (
-        <figure>
-          <a href={image.src} data-enlarge>
-            <img src={image.src} alt={image.alt} loading="lazy" />
-          </a>
-          <figcaption>
-            {image.caption}
-            {image.credit && <small>Autor / źródło: {image.credit}</small>}
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-    <dialog id="gallery-view">
-      <form method="dialog">
-        <button class="button">Zamknij zdjęcie</button>
-      </form>
-      <img alt="" />
-      <p></p>
-    </dialog>
+    <PhotoGallery images={album.images} title="Zdjęcia" />
   </main>
 </Base>
-<script>
-  const dialog = document.querySelector<HTMLDialogElement>("#gallery-view");
-  document.querySelectorAll<HTMLAnchorElement>("[data-enlarge]").forEach((a) =>
-    a.addEventListener("click", (event) => {
-      if (!dialog) return;
-      event.preventDefault();
-      const source = a.querySelector("img")!;
-      const image = dialog.querySelector("img")!;
-      image.src = a.href;
-      image.alt = source.alt;
-      dialog.querySelector("p")!.textContent =
-        a.closest("figure")?.querySelector("figcaption")?.textContent || "";
-      dialog.showModal();
-    }),
-  );
-</script>
