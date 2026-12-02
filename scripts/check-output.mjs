@@ -62,6 +62,58 @@ if (all.settings[0].allow_indexing) for (const file of files) {
 }
 assert.match(map, /xmlns:image="http:\/\/www.google.com\/schemas\/sitemap-image\/1.1"/);
 assert.ok(fs.existsSync('dist/mapa-strony/index.html'));
+const localPosts = all.posts
+  .filter((post) => visible(post) && !post.noindex && post.scope === "sosnowiec")
+  .sort(
+    (a, b) =>
+      Date.parse(b.published_at || b.updated_at) -
+      Date.parse(a.published_at || a.updated_at),
+  );
+for (const post of localPosts)
+  assert.ok(
+    sitemapURLs.includes(
+      `https://mostpomocy.pl/artykuly/${post.slug}/`,
+    ),
+    `Brak lokalnego artykułu w mapie XML: ${post.title}`,
+  );
+assert.ok(!sitemapURLs.some((url) => url.endsWith("/feed.xml")));
+const localHome = fs.readFileSync("dist/sosnowiec/index.html", "utf8");
+const latestSection = localHome.match(
+  /<section class="local-latest-articles"[^>]*>([\s\S]*?)<\/section>/,
+);
+assert.ok(latestSection, "Brak najnowszych artykułów na stronie Sosnowca");
+const latestCards = [
+  ...latestSection[1].matchAll(/<article class="article-card"[\s\S]*?<\/article>/g),
+];
+assert.equal(latestCards.length, Math.min(3, localPosts.length));
+for (const [index, post] of localPosts.slice(0, 3).entries()) {
+  const articleLink = `href="/artykuly/${post.slug}"`;
+  assert.ok(
+    latestCards[index][0].includes(articleLink),
+    `Najnowsze artykuły nie są we właściwej kolejności: ${post.title}`,
+  );
+}
+assert.match(latestSection[1], /href="\/sosnowiec\/blog\/"/);
+assert.match(latestSection[1], /href="\/sosnowiec\/feed\.xml"/);
+const localBlog = fs.readFileSync("dist/sosnowiec/blog/index.html", "utf8");
+const blogCards = [
+  ...localBlog.matchAll(/<article class="article-card"[\s\S]*?<\/article>/g),
+];
+assert.equal(blogCards.length, localPosts.length);
+for (const [index, post] of localPosts.entries())
+  assert.ok(
+    blogCards[index][0].includes(`href="/artykuly/${post.slug}"`),
+    `Blog Sosnowiec nie pokazuje artykułów od najnowszego: ${post.title}`,
+  );
+const localFeed = fs.readFileSync("dist/sosnowiec/feed.xml", "utf8");
+for (const post of localPosts)
+  assert.ok(
+    localFeed.includes(`/artykuly/${post.slug}/`),
+    `Brak lokalnego artykułu w RSS: ${post.title}`,
+  );
+const htmlSitemap = fs.readFileSync("dist/mapa-strony/index.html", "utf8");
+assert.match(htmlSitemap, /Kanały RSS/);
+assert.match(htmlSitemap, /href="\/sosnowiec\/feed\.xml"/);
 assert.match(fs.readFileSync('dist/admin/index.html', 'utf8'), /Asystent SEO/);
 assert.equal(
   sitemapURLs.length,
