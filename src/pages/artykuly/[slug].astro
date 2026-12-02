@@ -20,6 +20,7 @@ import { ArticleCard } from "../../components/ui";
 import { ArticleActions } from "../../components/article-actions";
 import { visible } from "../../lib/schema.mjs";
 import ContentTiles from "../../components/ContentTiles.astro";
+import ArticleImageGallery from "../../components/ArticleImageGallery.astro";
 export function getStaticPaths() {
   return (
     import.meta.env.DEV
@@ -198,6 +199,9 @@ const breadcrumbStructured = {
     {post.image && (
       <img class="article-image" src={post.image} alt={post.image_alt} />
     )}
+    {post.images_position === "top" && (
+      <ArticleImageGallery images={post.images} />
+    )}
     {post.summary_points.length > 0 && (
       <section class="summary-box narrow">
         <h2>Najważniejsze w skrócie</h2>
@@ -232,6 +236,9 @@ const breadcrumbStructured = {
     <div class="reading-layout">
       <article class="prose">
         <div set:html={body} />
+        {post.images_position !== "top" && (
+          <ArticleImageGallery images={post.images} />
+        )}
         {galleries.length > 0 && (
           <section aria-label="Galerie powiązane z artykułem">
             <h2>Galerie zdjęć</h2>
@@ -242,22 +249,6 @@ const breadcrumbStructured = {
                   <span>{gallery.excerpt || "Zobacz zdjęcia z tego tematu."}</span>
                   <span aria-hidden="true">Otwórz galerię →</span>
                 </a>
-              ))}
-            </div>
-          </section>
-        )}
-        {post.images.length > 0 && (
-          <section
-            class="article-gallery"
-            aria-label="Galeria zdjęć z artykułu"
-          >
-            <h2>Galeria zdjęć</h2>
-            <div class="gallery-grid">
-              {post.images.map((image: any) => (
-                <figure>
-                  <img src={image.src} alt={image.alt} loading="lazy" />
-                  {image.caption && <figcaption>{image.caption}</figcaption>}
-                </figure>
               ))}
             </div>
           </section>

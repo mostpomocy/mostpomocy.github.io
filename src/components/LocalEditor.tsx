@@ -677,6 +677,16 @@ function PostFields() {
           </ReferenceArrayInput>
         )}
       </FormDataConsumer>
+      <SelectInput
+        source="images_position"
+        label="Położenie dodatkowych zdjęć"
+        defaultValue="bottom"
+        choices={[
+          { id: "bottom", name: "Pod treścią artykułu" },
+          { id: "top", name: "U góry artykułu" },
+        ]}
+        helperText="Wybierz, czy galeria ma być przed treścią artykułu, czy po niej."
+      />
       <ArrayInput source="images" label="Galeria zdjęć artykułu">
         <SimpleFormIterator>
           <TextInput

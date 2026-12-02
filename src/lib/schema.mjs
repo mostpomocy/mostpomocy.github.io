@@ -174,6 +174,7 @@ const schemas = {
       )
       .max(20)
       .default([]),
+    images_position: z.enum(["top", "bottom"]).default("bottom"),
     sources: text.max(15000).default(""),
     ...seo,
     ...publication,

@@ -3568,7 +3568,8 @@ body {
 .gallery-grid img {
   width: 100%;
   aspect-ratio: 4/3;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--paper);
   border-radius: 12px;
 }
 .gallery-grid small {

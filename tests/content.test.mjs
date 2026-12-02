@@ -54,6 +54,12 @@ test("treść usuwa skrypty, obsługę zdarzeń i niebezpieczne adresy", () => {
 test("galeria artykułu akceptuje zdjęcia i odrzuca puste lub nadmiarowe wpisy", () => {
   assert.deepEqual(clean("posts", post).images, []);
   assert.deepEqual(clean("posts", post).gallery_ids, []);
+  assert.equal(clean("posts", post).images_position, "bottom");
+  assert.equal(
+    clean("posts", { ...post, images_position: "top" }).images_position,
+    "top",
+  );
+  assert.throws(() => clean("posts", { ...post, images_position: "middle" }));
   const images = [
     {
       src: "/uploads/files/III gala Pieczy Zastępczej w Sosnowcu/20c41f99552f60a8c6cbd0de.jpg",
@@ -156,6 +162,13 @@ test("Pages CMS ma kolekcje podstron i tagów oraz poprawne wartości wyboru", (
       .find((c) => c.name === "posts")
       .fields.find((f) => f.name === "tags").options.multiple,
     true,
+  );
+  assert.deepEqual(
+    cms.content
+      .find((c) => c.name === "posts")
+      .fields.find((f) => f.name === "images_position")
+      .options.values.map((value) => value.name),
+    ["bottom", "top"],
   );
 });
 

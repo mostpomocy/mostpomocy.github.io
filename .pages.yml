@@ -264,6 +264,16 @@ content:
           - name: caption
             label: Podpis
             type: string
+      - name: images_position
+        label: Położenie dodatkowych zdjęć
+        type: select
+        default: bottom
+        options:
+          values:
+            - name: bottom
+              label: Pod treścią artykułu
+            - name: top
+              label: U góry artykułu
       - name: featured
         label: Wyróżnij na głównej
         type: boolean
