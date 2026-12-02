@@ -547,8 +547,8 @@ function TopImagesMediaPicker() {
   return (
     <Box sx={{ mb: 2 }}>
       <Typography variant="body2">
-        Wybierz osobno maksymalnie 3 niewielkie zdjęcia wyświetlane u góry
-        artykułu. Kliknij ponownie, aby usunąć zdjęcie.
+        Wybierz osobno maksymalnie 3 zdjęcia główne wyświetlane u góry
+        artykułu, bez widocznych podpisów. Kliknij ponownie, aby usunąć zdjęcie.
       </Typography>
       <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", mt: 1 }}>
         {data.map((media: any) => {

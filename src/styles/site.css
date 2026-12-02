@@ -2012,6 +2012,9 @@ html[data-contrast="high"] a {
   outline: 3px solid #a45913;
   outline-offset: 4px;
 }
+.article-page:focus-visible {
+  outline: none;
+}
 a,
 button,
 summary,
@@ -3575,7 +3578,7 @@ body {
   cursor: zoom-in;
 }
 .gallery-grid button:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 .gallery-grid img {
@@ -3599,7 +3602,7 @@ body {
 .article-top-images img {
   display: block;
   width: 100%;
-  height: clamp(88px, 16vw, 150px);
+  height: clamp(140px, 22vw, 200px);
   object-fit: contain;
   background: var(--paper);
   border-radius: 12px;
@@ -3653,10 +3656,11 @@ html[data-a11y-contrast="dark"] .service-area {
 }
 @media (max-width: 750px) {
   .article-top-images {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
   }
   .article-top-images img {
-    height: min(22vw, 100px);
+    height: min(40vw, 160px);
   }
   .search-row {
     flex-wrap: wrap;

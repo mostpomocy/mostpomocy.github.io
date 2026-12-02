@@ -129,10 +129,24 @@ for (const post of all.posts.filter((p) => visible(p))) {
   if (post.top_images.length) {
     const topImagesPosition = html.indexOf('class="article-top-images"');
     const bodyPosition = html.indexOf('<article class="prose">');
+    const topImagesSection = html.match(
+      /<section class="article-top-images"[^>]*>([\s\S]*?)<\/section>/,
+    );
     assert.ok(topImagesPosition >= 0, `Brak zdjęć u góry: ${post.title}`);
     assert.ok(
       topImagesPosition < bodyPosition,
       `Zdjęcia nie są u góry: ${post.title}`,
+    );
+    assert.ok(topImagesSection, `Brak sekcji zdjęć u góry: ${post.title}`);
+    assert.equal(
+      (topImagesSection[1].match(/<img\b/g) || []).length,
+      post.top_images.length,
+      `Nie wszystkie główne zdjęcia są wyświetlane: ${post.title}`,
+    );
+    assert.doesNotMatch(
+      topImagesSection[1],
+      /<figcaption\b/,
+      `Główne zdjęcia mają widoczne podpisy: ${post.title}`,
     );
   }
   const relatedGalleries = all.galleries.filter(
