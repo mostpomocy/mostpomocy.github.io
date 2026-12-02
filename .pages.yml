@@ -245,7 +245,8 @@ content:
           label: "{fields.name}"
           multiple: true
       - name: images
-        label: Dodatkowe zdjęcia w artykule
+        label: Galeria zdjęć pod artykułem
+        description: Zdjęcia z tej galerii są wyświetlane po treści artykułu.
         type: object
         list:
           collapsible:
@@ -264,16 +265,23 @@ content:
           - name: caption
             label: Podpis
             type: string
-      - name: images_position
-        label: Położenie dodatkowych zdjęć
-        type: select
-        default: bottom
-        options:
-          values:
-            - name: bottom
-              label: Pod treścią artykułu
-            - name: top
-              label: U góry artykułu
+      - name: top_images
+        label: Zdjęcia wybrane osobno u góry (maksymalnie 3)
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.alt}"
+        fields:
+          - name: src
+            label: Zdjęcie
+            type: image
+            required: true
+            options:
+              media: images
+          - name: alt
+            label: Opis alternatywny
+            type: string
       - name: featured
         label: Wyróżnij na głównej
         type: boolean

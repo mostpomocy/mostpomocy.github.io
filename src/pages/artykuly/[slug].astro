@@ -21,6 +21,7 @@ import { ArticleActions } from "../../components/article-actions";
 import { visible } from "../../lib/schema.mjs";
 import ContentTiles from "../../components/ContentTiles.astro";
 import ArticleImageGallery from "../../components/ArticleImageGallery.astro";
+import ArticleTopImages from "../../components/ArticleTopImages.astro";
 export function getStaticPaths() {
   return (
     import.meta.env.DEV
@@ -199,9 +200,7 @@ const breadcrumbStructured = {
     {post.image && (
       <img class="article-image" src={post.image} alt={post.image_alt} />
     )}
-    {post.images_position === "top" && (
-      <ArticleImageGallery images={post.images} />
-    )}
+    <ArticleTopImages images={post.top_images} />
     {post.summary_points.length > 0 && (
       <section class="summary-box narrow">
         <h2>Najważniejsze w skrócie</h2>
@@ -236,9 +235,7 @@ const breadcrumbStructured = {
     <div class="reading-layout">
       <article class="prose">
         <div set:html={body} />
-        {post.images_position !== "top" && (
-          <ArticleImageGallery images={post.images} />
-        )}
+        <ArticleImageGallery images={post.images} />
         {galleries.length > 0 && (
           <section aria-label="Galerie powiązane z artykułem">
             <h2>Galerie zdjęć</h2>

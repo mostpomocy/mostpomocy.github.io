@@ -54,12 +54,18 @@ test("treść usuwa skrypty, obsługę zdarzeń i niebezpieczne adresy", () => {
 test("galeria artykułu akceptuje zdjęcia i odrzuca puste lub nadmiarowe wpisy", () => {
   assert.deepEqual(clean("posts", post).images, []);
   assert.deepEqual(clean("posts", post).gallery_ids, []);
-  assert.equal(clean("posts", post).images_position, "bottom");
-  assert.equal(
-    clean("posts", { ...post, images_position: "top" }).images_position,
-    "top",
+  assert.deepEqual(clean("posts", post).top_images, []);
+  const topImages = [{ src: "/uploads/twarz.jpg", alt: "Osoba na zdjęciu" }];
+  assert.deepEqual(
+    clean("posts", { ...post, top_images: topImages }).top_images,
+    topImages,
   );
-  assert.throws(() => clean("posts", { ...post, images_position: "middle" }));
+  assert.throws(() =>
+    clean("posts", {
+      ...post,
+      top_images: Array.from({ length: 4 }, () => topImages[0]),
+    }),
+  );
   const images = [
     {
       src: "/uploads/files/III gala Pieczy Zastępczej w Sosnowcu/20c41f99552f60a8c6cbd0de.jpg",
@@ -163,12 +169,11 @@ test("Pages CMS ma kolekcje podstron i tagów oraz poprawne wartości wyboru", (
       .fields.find((f) => f.name === "tags").options.multiple,
     true,
   );
-  assert.deepEqual(
+  assert.equal(
     cms.content
       .find((c) => c.name === "posts")
-      .fields.find((f) => f.name === "images_position")
-      .options.values.map((value) => value.name),
-    ["bottom", "top"],
+      .fields.find((f) => f.name === "top_images").type,
+    "object",
   );
 });
 

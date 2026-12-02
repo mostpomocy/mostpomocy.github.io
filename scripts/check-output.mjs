@@ -126,14 +126,23 @@ for (const post of all.posts.filter((p) => visible(p))) {
   assert.match(html, /<meta property="og:image" content="https:\/\//);
   assert.ok(fs.existsSync(`dist/og/${post.slug}.png`));
   if (post.tiles.length) assert.match(html, /class="content-tile"/);
+  if (post.top_images.length) {
+    const topImagesPosition = html.indexOf('class="article-top-images"');
+    const bodyPosition = html.indexOf('<article class="prose">');
+    assert.ok(topImagesPosition >= 0, `Brak zdjęć u góry: ${post.title}`);
+    assert.ok(
+      topImagesPosition < bodyPosition,
+      `Zdjęcia nie są u góry: ${post.title}`,
+    );
+  }
   if (post.images.length) {
     const galleryPosition = html.indexOf('class="article-gallery"');
     const bodyPosition = html.indexOf('<article class="prose">');
     assert.ok(galleryPosition >= 0, `Brak galerii zdjęć: ${post.title}`);
-    if (post.images_position === "top")
-      assert.ok(galleryPosition < bodyPosition, `Galeria nie jest u góry: ${post.title}`);
-    else
-      assert.ok(galleryPosition > bodyPosition, `Galeria nie jest pod treścią: ${post.title}`);
+    assert.ok(
+      galleryPosition > bodyPosition,
+      `Galeria nie jest pod treścią: ${post.title}`,
+    );
   }
 }
 assert.ok(!fs.existsSync("dist/sw.js"));

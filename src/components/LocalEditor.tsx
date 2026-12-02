@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import {
   Admin,
   Resource,
@@ -472,7 +472,12 @@ function MediaPicker() {
             <img
               src={m.url}
               alt={m.alt || m.name}
-              style={{ width: 80, height: 55, objectFit: "cover" }}
+              style={{
+                width: 80,
+                height: 55,
+                objectFit: "contain",
+                background: "var(--paper)",
+              }}
             />
           </Button>
         ))}
@@ -492,7 +497,7 @@ function GalleryMediaPicker() {
   return (
     <Box sx={{ mb: 2 }}>
       <Typography variant="body2">
-        Wybierz zdjęcia z biblioteki, aby dodać je do kolażu artykułu.
+        Wybierz zdjęcia z biblioteki, aby dodać je do galerii pod artykułem.
       </Typography>
       <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", mt: 1 }}>
         {data.map((media: any) => (
@@ -514,11 +519,74 @@ function GalleryMediaPicker() {
             <img
               src={media.url}
               alt={media.alt || media.name}
-              style={{ width: 80, height: 55, objectFit: "cover" }}
+              style={{
+                width: 80,
+                height: 55,
+                objectFit: "contain",
+                background: "var(--paper)",
+              }}
             />
             <span style={{ marginLeft: 8 }}>Dodaj</span>
           </Button>
         ))}
+      </Stack>
+      <Button href="#/media" target="_blank">
+        Otwórz bibliotekę mediów ↗
+      </Button>
+    </Box>
+  );
+}
+function TopImagesMediaPicker() {
+  const { data = [] } = useGetList("media", {
+    pagination: { page: 1, perPage: 30 },
+    sort: { field: "updated_at", order: "DESC" },
+  });
+  const { getValues, setValue } = useFormContext();
+  const selected: { src: string; alt: string }[] =
+    useWatch({ name: "top_images" }) || [];
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="body2">
+        Wybierz osobno maksymalnie 3 niewielkie zdjęcia wyświetlane u góry
+        artykułu. Kliknij ponownie, aby usunąć zdjęcie.
+      </Typography>
+      <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", mt: 1 }}>
+        {data.map((media: any) => {
+          const isSelected = selected.some((image) => image.src === media.url);
+          return (
+            <Button
+              key={media.id}
+              title={media.name}
+              disabled={!isSelected && selected.length >= 3}
+              onClick={() => {
+                const images = getValues("top_images") || [];
+                setValue(
+                  "top_images",
+                  isSelected
+                    ? images.filter(
+                        (image: { src: string }) => image.src !== media.url,
+                      )
+                    : [...images, { src: media.url, alt: media.alt || "" }],
+                  { shouldDirty: true },
+                );
+              }}
+            >
+              <img
+                src={media.url}
+                alt={media.alt || media.name}
+                style={{
+                  width: 80,
+                  height: 55,
+                  objectFit: "contain",
+                  background: "var(--paper)",
+                }}
+              />
+              <span style={{ marginLeft: 8 }}>
+                {isSelected ? "Usuń" : "Dodaj"}
+              </span>
+            </Button>
+          );
+        })}
       </Stack>
       <Button href="#/media" target="_blank">
         Otwórz bibliotekę mediów ↗
@@ -677,17 +745,17 @@ function PostFields() {
           </ReferenceArrayInput>
         )}
       </FormDataConsumer>
-      <SelectInput
-        source="images_position"
-        label="Położenie dodatkowych zdjęć"
-        defaultValue="bottom"
-        choices={[
-          { id: "bottom", name: "Pod treścią artykułu" },
-          { id: "top", name: "U góry artykułu" },
-        ]}
-        helperText="Wybierz, czy galeria ma być przed treścią artykułu, czy po niej."
-      />
-      <ArrayInput source="images" label="Galeria zdjęć artykułu">
+      <TopImagesMediaPicker />
+      <ArrayInput
+        source="top_images"
+        label="Zdjęcia wybrane osobno u góry (maksymalnie 3)"
+      >
+        <SimpleFormIterator disableAdd>
+          <TextInput source="src" label="Adres zdjęcia" fullWidth />
+          <TextInput source="alt" label="Opis alternatywny" fullWidth />
+        </SimpleFormIterator>
+      </ArrayInput>
+      <ArrayInput source="images" label="Galeria zdjęć pod artykułem">
         <SimpleFormIterator>
           <TextInput
             source="src"
