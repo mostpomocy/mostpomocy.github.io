@@ -73,6 +73,34 @@ const data = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script
+      async
+      type="application/javascript"
+      src="https://news.google.com/swg/js/v1/swg-basic.js"
+    ></script>
+    <script>
+      type SWGBasicSubscriptions = {
+        init(options: {
+          type: string;
+          isPartOfType: string[];
+          isPartOfProductId: string;
+          clientOptions: { theme: string; lang: string };
+        }): void;
+      };
+      const swgGlobal = self as typeof self & {
+        SWG_BASIC?: Array<
+          (basicSubscriptions: SWGBasicSubscriptions) => void
+        >;
+      };
+      (swgGlobal.SWG_BASIC ||= []).push((basicSubscriptions) => {
+        basicSubscriptions.init({
+          type: "NewsArticle",
+          isPartOfType: ["Product"],
+          isPartOfProductId: "CAow--jODA:openaccess",
+          clientOptions: { theme: "light", lang: "pl" },
+        });
+      });
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta name="robots" content={robots} />
