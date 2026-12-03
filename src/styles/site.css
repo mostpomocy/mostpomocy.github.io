@@ -622,6 +622,30 @@ footer {
   max-width: 850px;
   margin: auto;
 }
+.swg-subscription-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 24px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.swg-subscription-cta p {
+  flex: 1 1 260px;
+  color: var(--muted);
+}
+.swg-subscription-cta button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+}
 .article-heading h1 {
   font-size: calc(62px * var(--text-scale, 1));
   margin: 18px 0 24px;
