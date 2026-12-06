@@ -1,19 +1,4 @@
 {
-  "id": "main",
-  "title": "MostPomocy",
-  "description": "MostPomocy — Igor Pabiańczyk. Prosto o szukaniu wsparcia, pracy socjalnej i codziennych trudnościach. Poradniki dla całej Polski i pomoc w Sosnowcu.",
-  "site_url": "https://mostpomocy.pl",
-  "repository": "mostpomocy/mostpomocy.github.io",
-  "branch": "main",
-  "author_name": "Igor Pabiańczyk",
-  "contact_email": "mostpomocy@gmail.com",
-  "about": "Jestem Igor Pabiańczyk, student pracy socjalnej na Uniwersytecie Śląskim. Angażuję się w wolontariat WOŚP, Szlachetnej Paczki i MOPS. Rozwijam MostPomocy oraz ideę „Sosnowiec bez stygmy”.",
-  "ga_measurement_id": "G-YD2QTX4YNR",
-  "allow_indexing": true,
-  "allow_ai_search": true,
-  "footer_note": "O pracy socjalnej i wspieraniu ludzi. Z uważnością. Prostym językiem.",
-  "ga_property_id": "531159356",
-  "google_client_id": "990514016021-rh2arfmpankrhselimeu2cmdkcat32hk.apps.googleusercontent.com",
   "faq": [
     {
       "question": "Czy MostPomocy jest tylko dla mieszkańców Sosnowca?",
@@ -27,5 +12,23 @@
       "question": "Kto tworzy MostPomocy?",
       "answer": "Autorem serwisu jest Igor Pabiańczyk, student pracy socjalnej na Uniwersytecie Śląskim i wolontariusz. MostPomocy publikuje materiały informacyjne i edukacyjne; kontakt z instytucją pozwala ustalić pomoc w konkretnej sytuacji."
     }
-  ]
+  ],
+  "id": "main",
+  "title": "MostPomocy",
+  "description": "MostPomocy — Igor Pabiańczyk. Prosto o szukaniu wsparcia, pracy socjalnej i codziennych trudnościach. Poradniki dla całej Polski i pomoc w Sosnowcu.",
+  "site_url": "https://mostpomocy.pl",
+  "repository": "mostpomocy/mostpomocy.github.io",
+  "branch": "main",
+  "author_name": "Igor Pabiańczyk",
+  "contact_email": "mostpomocy@gmail.com",
+  "about": "Jestem Igor Pabiańczyk, student pracy socjalnej na Uniwersytecie Śląskim. Angażuję się w wolontariat WOŚP, Szlachetnej Paczki i MOPS. Rozwijam MostPomocy oraz ideę „Sosnowiec bez stygmy”.",
+  "ga_measurement_id": "G-YD2QTX4YNR",
+  "ga_property_id": "531159356",
+  "google_client_id": "990514016021-rh2arfmpankrhselimeu2cmdkcat32hk.apps.googleusercontent.com",
+  "allow_indexing": true,
+  "allow_ai_search": true,
+  "social_profiles": [
+    "www.linkedin.com/in/igorpabianczyk"
+  ],
+  "footer_note": "O pracy socjalnej i wspieraniu ludzi. Z uważnością. Prostym językiem."
 }
