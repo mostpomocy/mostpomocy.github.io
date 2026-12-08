@@ -182,10 +182,14 @@ const breadcrumbStructured = {
       <h1>{post.title}</h1>
       <p class="lead">{post.excerpt}</p>
       <aside class="swg-subscription-cta" aria-label="Subskrypcja Google">
-        <p>Chcesz wspierać MostPomocy i korzystać z subskrypcji?</p>
+        <p>
+          Jeśli chcesz, zapisz się na nowości MostPomocy przez Google. Okno
+          subskrypcji otworzy się dopiero po wybraniu przycisku.
+        </p>
         <button type="button" swg-standard-button="subscription">
           Subskrybuj przez Google
         </button>
+        <p data-swg-status role="status" aria-live="polite"></p>
       </aside>
       <div class="byline">
         <span class="avatar small" aria-hidden="true">

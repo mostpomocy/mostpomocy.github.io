@@ -89,6 +89,7 @@ export function Footer({ note }: { note?: string }) {
         </div>
         <div>
           <strong>Warto wiedzieć</strong>
+          <a href="/regulamin/">Regulamin serwisu</a>
           <a href="/polityka-prywatnosci/">Prywatność i pliki cookie</a>
           <a href="/dostepnosc/">Dostępność strony</a>
           <a href="/od-czego-zaczac">Od czego zacząć?</a>

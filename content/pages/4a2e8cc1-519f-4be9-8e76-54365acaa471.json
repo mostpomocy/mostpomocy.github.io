@@ -1,0 +1,15 @@
+{
+  "id": "4a2e8cc1-519f-4be9-8e76-54365acaa471",
+  "title": "Regulamin serwisu MostPomocy",
+  "slug": "regulamin",
+  "excerpt": "Zasady korzystania z serwisu MostPomocy i opcjonalnej subskrypcji Google.",
+  "body": "<h2>Informacyjny charakter serwisu</h2><p>MostPomocy publikuje materiały edukacyjne o szukaniu wsparcia i pracy socjalnej. Treści nie zastępują indywidualnej porady, diagnozy ani decyzji właściwej instytucji. Aktualność i dostępność pomocy potwierdź bezpośrednio u jej organizatora.</p><h2>Korzystanie z treści</h2><p>Możesz bezpłatnie czytać i udostępniać publiczne materiały, podając źródło. Nie wykorzystuj serwisu do działań niezgodnych z prawem ani do rozpowszechniania treści, które naruszają prawa innych osób.</p><h2>Newsletter i subskrypcja Google</h2><p>MostPomocy nie prowadzi własnej listy mailingowej ani nie wysyła newslettera e-mail. Na stronach artykułów możesz dobrowolnie wybrać przycisk „Subskrybuj przez Google”. Zapis jest obsługiwany przez Google, a subskrypcję można zarządzać lub anulować w Google News. Google przetwarza dane konta według własnych zasad opisanych w <a href=\"https://policies.google.com/privacy\">polityce prywatności Google</a>. MostPomocy nie otrzymuje hasła do konta Google, nie prowadzi własnej listy adresów e-mail i nie wysyła w związku z tym zapisu własnych wiadomości. Subskrypcja jest opcjonalna i nie warunkuje dostępu do treści. Szczegóły przetwarzania danych opisuje <a href=\"/polityka-prywatnosci/\">polityka prywatności</a>.</p><h2>Kontakt</h2><p>W sprawach dotyczących serwisu napisz na <a href=\"mailto:mostpomocy@gmail.com\">mostpomocy@gmail.com</a>.</p>",
+  "section": "general",
+  "menu_label": "",
+  "show_in_nav": false,
+  "nav_order": 99,
+  "status": "published",
+  "published_at": "2026-12-08T18:49:00.000Z",
+  "updated_at": "2026-12-08T18:49:00.000Z",
+  "noindex": false
+}

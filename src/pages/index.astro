@@ -2,10 +2,13 @@
 import Questions from "../components/Questions.astro";
 import Follow from "../components/Follow.astro";
 import Base from "../layouts/Base.astro";
-import { published, rows, settings } from "../lib/content";
+import { pages, published, rows, settings } from "../lib/content";
 import { ArticleCard, Bridge } from "../components/ui";
 const config = settings();
 const all = published().filter((p) => p.scope !== "sosnowiec");
+const urgentAppeal = pages().find(
+  (page) => page.section === "sosnowiec" && page.slug === "ratujemy-zbiorke",
+);
 const categories = rows("categories");
 const paths = [
   {
@@ -93,6 +96,21 @@ const featured = all.find((p) => p.featured) || all[0];
         <span>Zadzwoń pod numer alarmowy</span>
         <a href="tel:112">112</a>
       </aside>
+      {urgentAppeal && (
+        <aside class="home-urgent-appeal" aria-labelledby="urgent-appeal-title">
+          <span class="eyebrow">PILNY APEL · SOSNOWIEC</span>
+          <h2 id="urgent-appeal-title">
+            Pilny apel wolontariuszy w Sosnowcu – ratujemy zbiórkę żywności
+          </h2>
+          <p>
+            Wycofał się partner zbiórki. Sprawdź, jak przekazać żywność lub
+            dołączyć do wolontariuszy przygotowujących paczki dla potrzebujących.
+          </p>
+          <a class="button dark" href={"/sosnowiec/" + urgentAppeal.slug + "/"}>
+            Zobacz, jak pomóc <span aria-hidden="true">→</span>
+          </a>
+        </aside>
+      )}
       <section
         id="pierwszy-krok"
         tabindex="-1"

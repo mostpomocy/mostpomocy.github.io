@@ -5,6 +5,22 @@ import { validate } from "./validate.mjs";
 import { visible } from "../src/lib/schema.mjs";
 import { pageArticles } from "../src/lib/page-news.mjs";
 const all = validate();
+const homePage = fs.readFileSync("dist/index.html", "utf8");
+assert.match(homePage, /Pilny apel wolontariuszy w Sosnowcu/);
+assert.match(homePage, /href="\/sosnowiec\/ratujemy-zbiorke\/"/);
+assert.doesNotMatch(homePage, /news\.google\.com\/swg\/js/);
+const subscriptionArticle = all.posts.find((post) => visible(post));
+assert.ok(subscriptionArticle);
+const subscriptionArticleHtml = fs.readFileSync(
+  `dist/artykuly/${subscriptionArticle.slug}/index.html`,
+  "utf8",
+);
+assert.match(subscriptionArticleHtml, /swg-standard-button="subscription"/);
+assert.match(subscriptionArticleHtml, /news\.google\.com\/swg\/js/);
+assert.match(
+  fs.readFileSync("dist/regulamin/index.html", "utf8"),
+  /Newsletter i subskrypcja Google/,
+);
 let files = [];
 function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
