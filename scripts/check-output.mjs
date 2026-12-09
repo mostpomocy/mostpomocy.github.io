@@ -6,7 +6,7 @@ import { visible } from "../src/lib/schema.mjs";
 import { pageArticles } from "../src/lib/page-news.mjs";
 const all = validate();
 const homePage = fs.readFileSync("dist/index.html", "utf8");
-assert.match(homePage, /Pilny apel wolontariuszy w Sosnowcu/);
+assert.match(homePage, /Zbiórka żywności w Sosnowcu/);
 assert.match(homePage, /href="\/sosnowiec\/ratujemy-zbiorke\/"/);
 assert.doesNotMatch(homePage, /news\.google\.com\/swg\/js/);
 const subscriptionArticle = all.posts.find((post) => visible(post));
@@ -127,6 +127,48 @@ for (const post of localPosts)
     localFeed.includes(`/artykuly/${post.slug}/`),
     `Brak lokalnego artykułu w RSS: ${post.title}`,
   );
+const collectionPage = all.pages.find(
+  (page) => page.slug === "ratujemy-zbiorke" && page.section === "sosnowiec",
+);
+assert.ok(collectionPage, "Brak strony zbiórki żywności w Sosnowcu");
+const collectionURL = "https://mostpomocy.pl/sosnowiec/ratujemy-zbiorke/";
+assert.ok(
+  sitemapURLs.includes(collectionURL),
+  "Strona zbiórki nie jest w mapie XML",
+);
+assert.ok(
+  localFeed.includes(`<link>${collectionURL}</link>`),
+  "Strona zbiórki nie jest w sosnowieckim RSS",
+);
+const collectionHTML = fs.readFileSync(
+  "dist/sosnowiec/ratujemy-zbiorke/index.html",
+  "utf8",
+);
+assert.match(collectionHTML, /<title>Zbiórka żywności w Sosnowcu/);
+assert.match(
+  collectionHTML,
+  /<link rel="canonical" href="https:\/\/mostpomocy\.pl\/sosnowiec\/ratujemy-zbiorke\/">/,
+);
+assert.doesNotMatch(collectionHTML, /<meta name="robots" content="noindex/);
+assert.match(
+  collectionHTML,
+  /type="application\/rss\+xml"[^>]*href="https:\/\/mostpomocy\.pl\/sosnowiec\/ratujemy-zbiorke\/feed\.xml"/,
+);
+assert.match(collectionHTML, /Zbiórka trwa/);
+assert.match(collectionHTML, /godzin przyjmowania darów ani daty zakończenia/);
+assert.doesNotMatch(collectionHTML, /przed świętami|godziny podamy w aktualnościach/);
+const collectionFeed = fs.readFileSync(
+  "dist/sosnowiec/ratujemy-zbiorke/feed.xml",
+  "utf8",
+);
+assert.match(collectionFeed, /<rss version="2\.0"/);
+assert.match(
+  collectionFeed,
+  /atom:link href="https:\/\/mostpomocy\.pl\/sosnowiec\/ratujemy-zbiorke\/feed\.xml"/,
+);
+const searchHTML = fs.readFileSync("dist/szukaj/index.html", "utf8");
+assert.match(searchHTML, /Zbiórka żywności w Sosnowcu/);
+assert.match(searchHTML, /\/sosnowiec\/ratujemy-zbiorke\//);
 const htmlSitemap = fs.readFileSync("dist/mapa-strony/index.html", "utf8");
 assert.match(htmlSitemap, /Kanały RSS/);
 assert.match(htmlSitemap, /href="\/sosnowiec\/feed\.xml"/);
