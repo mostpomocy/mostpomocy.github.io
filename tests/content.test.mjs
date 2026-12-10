@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { clean, resources, visible } from "../src/lib/schema.mjs";
+import {
+  canonicalMatches,
+  clean,
+  indexable,
+  resources,
+  visible,
+} from "../src/lib/schema.mjs";
 import { validate } from "../scripts/validate.mjs";
 import YAML from "yaml";
 import { z } from "zod";
@@ -26,6 +32,27 @@ test("publikacja uwzględnia szkice, kosz i przyszły termin", () => {
   );
   assert.equal(visible({ ...post, status: "scheduled" }, now), true);
   assert.equal(visible(post, now), true);
+});
+test("wyszukiwarka i kanały odkrywania obejmują tylko publiczne, indeksowalne treści", () => {
+  const now = Date.parse("2026-02-01");
+  assert.equal(indexable(post, now), true);
+  assert.equal(indexable({ ...post, noindex: true }, now), false);
+  assert.equal(indexable({ ...post, status: "draft" }, now), false);
+  assert.equal(
+    indexable(
+      { ...post, status: "scheduled", published_at: "2027-01-01" },
+      now,
+    ),
+    false,
+  );
+  assert.equal(canonicalMatches(post, "https://mostpomocy.pl/publikacja/"), true);
+  assert.equal(
+    canonicalMatches(
+      { ...post, canonical_url: "https://example.org/oryginal/" },
+      "https://mostpomocy.pl/publikacja/",
+    ),
+    false,
+  );
 });
 
 test("istniejące treści przechodzą walidację identyfikatora Pages CMS", () => {

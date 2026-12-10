@@ -1,5 +1,6 @@
 import { published, siteURL, pagePath, type RecordData } from "./content";
 import { pageArticles, renderRSS } from "./page-news.mjs";
+import { canonicalMatches, indexable } from "./schema.mjs";
 export function pageFeed(page: RecordData) {
   return new Response(
     renderRSS({
@@ -8,7 +9,14 @@ export function pageFeed(page: RecordData) {
       site: siteURL(pagePath(page)),
       feed: siteURL(pagePath(page) + "feed.xml"),
       items: (pageArticles(page, published()) as RecordData[])
-        .filter((post) => !post.noindex)
+        .filter(
+          (post) =>
+            indexable(post) &&
+            canonicalMatches(
+              post,
+              siteURL(`/artykuly/${post.slug}/`),
+            ),
+        )
         .map((post) => ({
           title: post.title,
           description: post.excerpt,

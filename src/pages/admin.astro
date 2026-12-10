@@ -138,6 +138,40 @@ const cms = `https://app.pagescms.org/${config.repository}/${config.branch}`;
         propertyId={config.ga_property_id}
         siteUrl={config.site_url}
       />
+      <section class="info-box" aria-labelledby="publication-discovery-heading">
+        <h2 id="publication-discovery-heading">
+          Artykuły, RSS i wyszukiwarki
+        </h2>
+        <p>
+          Opublikowane, indeksowalne treści są dostępne w wyszukiwarce strony,
+          mapie XML i odpowiednim kanale RSS. Po zmianie w Pages CMS sprawdź
+          zakończenie publikacji, a następnie otwórz mapę i kanał, żeby
+          potwierdzić widoczność artykułu.
+        </p>
+        <nav class="admin-links" aria-label="Sprawdź widoczność publikacji">
+          <a class="button" href="/blog/">Artykuły ogólnopolskie</a>
+          <a class="button" href="/sosnowiec/blog/">Artykuły z Sosnowca</a>
+          <a class="button" href="/feed.xml">RSS MostPomocy</a>
+          <a class="button" href="/sosnowiec/feed.xml">RSS Sosnowca</a>
+          <a class="button" href="/sitemap.xml">Mapa XML</a>
+          <a class="button" href="/mapa-strony/">Mapa dla czytelników</a>
+        </nav>
+        <p>
+          Google News samodzielnie ocenia publikacje. Czytelny tytuł, autor,
+          data, treść HTML, dane strukturalne i stabilny adres pomagają
+          crawlerom, ale nie gwarantują obecności artykułu w Google News.
+          Sprawdzaj błędy indeksowania w Search Console.
+        </p>
+        <p>
+          <a href="https://support.google.com/news/publisher-center/answer/9607104?hl=pl">
+            Wskazówki Google News dla artykułów ↗
+          </a>
+          {" · "}
+          <a href="https://support.google.com/news/publisher-center/answer/9606708?hl=pl">
+            Wskazówki techniczne Google News ↗
+          </a>
+        </p>
+      </section>
       <nav class="admin-links" aria-label="Raporty zewnętrzne">
         <a
           class="button"

@@ -1,4 +1,4 @@
-import { visible } from "./schema.mjs";
+import { canonicalMatches, indexable } from "./schema.mjs";
 import {
   galleryPath,
   published,
@@ -21,7 +21,11 @@ export const xml = (v: unknown) =>
       })[c]!,
   );
 export function discoverable() {
-  const posts = published().filter((p) => !p.noindex);
+  const posts = published().filter(
+    (post) =>
+      indexable(post) &&
+      canonicalMatches(post, siteURL(`/artykuly/${post.slug}/`)),
+  );
   return [
     { path: "/", updated: "" },
     { path: "/blog/", updated: "" },
@@ -41,19 +45,33 @@ export function discoverable() {
       (slug) => ({ path: `/${slug}/`, updated: "" }),
     ),
     ...rows("events")
-      .filter((e) => visible(e) && !e.noindex)
+      .filter(
+        (event) =>
+          indexable(event) &&
+          canonicalMatches(event, siteURL(`/wydarzenia/${event.slug}/`)),
+      )
       .map((e) => ({
         path: `/wydarzenia/${e.slug}/`,
         updated: e.updated_at || e.published_at,
       })),
     ...rows("galleries")
-      .filter((e) => visible(e) && !e.noindex && e.scope !== "sosnowiec")
+      .filter(
+        (e) =>
+          indexable(e) &&
+          e.scope !== "sosnowiec" &&
+          canonicalMatches(e, siteURL(galleryPath(e))),
+      )
       .map((e) => ({
         path: galleryPath(e),
         updated: e.updated_at || e.published_at,
       })),
     ...rows("galleries")
-      .filter((e) => visible(e) && !e.noindex && e.scope === "sosnowiec")
+      .filter(
+        (e) =>
+          indexable(e) &&
+          e.scope === "sosnowiec" &&
+          canonicalMatches(e, siteURL(galleryPath(e))),
+      )
       .map((e) => ({
         path: galleryPath(e),
         updated: e.updated_at || e.published_at,
@@ -73,13 +91,23 @@ export function discoverable() {
       updated: p.updated_at || p.published_at,
     })),
     ...pages()
-      .filter((p) => !p.noindex && p.section !== "sosnowiec")
+      .filter(
+        (p) =>
+          indexable(p) &&
+          p.section !== "sosnowiec" &&
+          canonicalMatches(p, siteURL(pagePath(p))),
+      )
       .map((p) => ({
         path: pagePath(p),
         updated: p.updated_at || p.published_at,
       })),
     ...pages()
-      .filter((p) => !p.noindex && p.section === "sosnowiec")
+      .filter(
+        (p) =>
+          indexable(p) &&
+          p.section === "sosnowiec" &&
+          canonicalMatches(p, siteURL(pagePath(p))),
+      )
       .map((p) => ({
         path: pagePath(p),
         updated: p.updated_at || p.published_at,
@@ -105,7 +133,12 @@ export { published, pages, settings, siteURL, pagePath };
 export function feedEntries(scope: "general" | "sosnowiec" = "general") {
   return [
     ...published()
-      .filter((p) => !p.noindex && p.scope === scope)
+      .filter(
+        (p) =>
+          indexable(p) &&
+          p.scope === scope &&
+          canonicalMatches(p, siteURL(`/artykuly/${p.slug}/`)),
+      )
       .map((p) => ({
         title: p.title,
         description: p.excerpt,
@@ -113,7 +146,12 @@ export function feedEntries(scope: "general" | "sosnowiec" = "general") {
         date: p.published_at || p.updated_at,
       })),
     ...pages()
-      .filter((p) => !p.noindex && p.section === scope)
+      .filter(
+        (p) =>
+          indexable(p) &&
+          p.section === scope &&
+          canonicalMatches(p, siteURL(pagePath(p))),
+      )
       .map((p) => ({
         title: p.title,
         description: p.excerpt,
@@ -121,7 +159,12 @@ export function feedEntries(scope: "general" | "sosnowiec" = "general") {
         date: p.published_at || p.updated_at,
       })),
     ...rows("events")
-      .filter((p) => visible(p) && !p.noindex && p.scope === scope)
+      .filter(
+        (p) =>
+          indexable(p) &&
+          p.scope === scope &&
+          canonicalMatches(p, siteURL(`/wydarzenia/${p.slug}/`)),
+      )
       .map((p) => ({
         title: p.title,
         description: p.excerpt,
@@ -129,7 +172,12 @@ export function feedEntries(scope: "general" | "sosnowiec" = "general") {
         date: p.published_at || p.updated_at,
       })),
     ...rows("galleries")
-      .filter((p) => visible(p) && !p.noindex && p.scope === scope)
+      .filter(
+        (p) =>
+          indexable(p) &&
+          p.scope === scope &&
+          canonicalMatches(p, siteURL(galleryPath(p))),
+      )
       .map((p) => ({
         title: p.title,
         description: p.excerpt,

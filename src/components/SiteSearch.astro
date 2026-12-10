@@ -1,5 +1,5 @@
 ---
-import { visible } from "../lib/schema.mjs";
+import { canonicalMatches, indexable } from "../lib/schema.mjs";
 import {
   galleryPath,
   published,
@@ -7,20 +7,37 @@ import {
   rows,
   pagePath,
   placePath,
+  siteURL,
 } from "../lib/content";
 const entries = [
-  ...published().map((p) => ({
-    title: p.title,
-    url: `/artykuly/${p.slug}/`,
-    type: p.scope === "sosnowiec" ? "Artykuł · Sosnowiec" : "Artykuł · cała Polska",
-    text: p.excerpt + " " + p.body.replace(/<[^>]*>/g, " "),
-  })),
-  ...pages().map((p) => ({
-    title: p.title,
-    url: pagePath(p),
-    type: p.section === "sosnowiec" ? "Podstrona · Sosnowiec" : "Podstrona · cała Polska",
-    text: p.excerpt + " " + p.body.replace(/<[^>]*>/g, " "),
-  })),
+  ...published()
+    .filter(
+      (p) =>
+        indexable(p) &&
+        canonicalMatches(p, siteURL(`/artykuly/${p.slug}/`)),
+    )
+    .map((p) => ({
+      title: p.title,
+      url: `/artykuly/${p.slug}/`,
+      type:
+        p.scope === "sosnowiec"
+          ? "Artykuł · Sosnowiec"
+          : "Artykuł · cała Polska",
+      text: p.excerpt + " " + p.body.replace(/<[^>]*>/g, " "),
+    })),
+  ...pages()
+    .filter(
+      (p) => indexable(p) && canonicalMatches(p, siteURL(pagePath(p))),
+    )
+    .map((p) => ({
+      title: p.title,
+      url: pagePath(p),
+      type:
+        p.section === "sosnowiec"
+          ? "Podstrona · Sosnowiec"
+          : "Podstrona · cała Polska",
+      text: p.excerpt + " " + p.body.replace(/<[^>]*>/g, " "),
+    })),
   ...rows("places")
     .filter((p) => p.status === "published")
     .map((p) => ({
@@ -36,7 +53,11 @@ const entries = [
         p.phone,
     })),
   ...rows("events")
-    .filter((e) => visible(e))
+    .filter(
+      (e) =>
+        indexable(e) &&
+        canonicalMatches(e, siteURL(`/wydarzenia/${e.slug}/`)),
+    )
     .map((e) => ({
       title: e.title,
       url: `/wydarzenia/${e.slug}/`,
@@ -44,7 +65,9 @@ const entries = [
       text: e.excerpt + " " + e.location,
     })),
   ...rows("galleries")
-    .filter((e) => visible(e))
+    .filter(
+      (e) => indexable(e) && canonicalMatches(e, siteURL(galleryPath(e))),
+    )
     .map((e) => ({
       title: e.title,
       url: galleryPath(e),

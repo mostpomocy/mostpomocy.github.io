@@ -1,8 +1,113 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { percentChange, reportPeriods } from "../lib/google-reports.mjs";
+
 type Row = {
   dimensionValues?: { value: string }[];
   metricValues?: { value: string }[];
 };
+type ReportResult = { rows?: Row[] };
+type SearchRow = {
+  keys?: string[];
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+};
+type SearchResult = { rows?: SearchRow[] };
+type SearchSummary = Omit<SearchRow, "keys">;
+type OAuthResponse = {
+  access_token?: string;
+  error?: string;
+  error_description?: string;
+};
+type GoogleWindow = Window & {
+  google?: {
+    accounts?: {
+      oauth2?: {
+        initTokenClient: (options: {
+          client_id: string;
+          scope: string;
+          callback: (response: OAuthResponse) => void;
+          error_callback: (error: { type?: string }) => void;
+        }) => { requestAccessToken: () => void };
+      };
+    };
+  };
+};
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "nieznany błąd";
+}
+
+function rowValues(result: ReportResult) {
+  return result.rows?.[0]?.metricValues?.map((metric) => metric.value) || [];
+}
+
+function searchSummary(result: SearchResult): SearchSummary {
+  const row = result.rows?.[0];
+  return {
+    clicks: Number(row?.clicks || 0),
+    impressions: Number(row?.impressions || 0),
+    ctr: Number(row?.ctr || 0),
+    position: Number(row?.position || 0),
+  };
+}
+
+function searchRequest(period: { startDate: string; endDate: string }) {
+  return { ...period, rowLimit: 10 };
+}
+
+function renderPercentChange(current: number, previous: number) {
+  const change = percentChange(current, previous);
+  if (change === null) return "brak danych do porównania";
+  return `${change > 0 ? "+" : ""}${change.toFixed(1)}% vs poprzednie 28 dni`;
+}
+
+function renderDifference(
+  current: number,
+  previous: number,
+  digits = 0,
+  suffix = "",
+) {
+  const change = current - previous;
+  return `${change > 0 ? "+" : ""}${change.toFixed(digits)}${suffix} vs poprzednie 28 dni`;
+}
+
+async function api<T>(url: string, body: unknown, token: string): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  let result: unknown;
+  try {
+    result = await response.json();
+  } catch {
+    throw Error(
+      response.ok
+        ? "Google API zwróciło nieczytelną odpowiedź."
+        : `Błąd Google API (${response.status}).`,
+    );
+  }
+  if (!response.ok) {
+    const detail =
+      typeof result === "object" &&
+      result !== null &&
+      "error" in result &&
+      typeof result.error === "object" &&
+      result.error !== null &&
+      "message" in result.error &&
+      typeof result.error.message === "string"
+        ? result.error.message
+        : `Błąd Google API (${response.status}).`;
+    throw Error(detail);
+  }
+  return result as T;
+}
+
 export default function GoogleReports({
   clientId,
   propertyId,
@@ -16,12 +121,24 @@ export default function GoogleReports({
     [property, setProperty] = useState(propertyId),
     [ready, setReady] = useState(false),
     [message, setMessage] = useState(""),
-    [stats, setStats] = useState<string[]>([]),
+    [gaMessage, setGaMessage] = useState(""),
+    [stats, setStats] = useState<{
+      current: string[];
+      previous: string[];
+    } | null>(null),
     [top, setTop] = useState<Row[]>([]),
     [campaigns, setCampaigns] = useState<Row[]>([]),
     [campaignMessage, setCampaignMessage] = useState(""),
     [busy, setBusy] = useState(false),
-    [search, setSearch] = useState<any[]>([]);
+    [searchSummaryNow, setSearchSummaryNow] = useState<SearchSummary | null>(
+      null,
+    ),
+    [searchSummaryPrevious, setSearchSummaryPrevious] =
+      useState<SearchSummary | null>(null),
+    [searchPages, setSearchPages] = useState<SearchRow[]>([]),
+    [searchQueries, setSearchQueries] = useState<SearchRow[]>([]),
+    [searchMessage, setSearchMessage] = useState("");
+
   useEffect(() => {
     if (!client.endsWith(".apps.googleusercontent.com")) return;
     const script = document.createElement("script");
@@ -33,158 +150,246 @@ export default function GoogleReports({
     document.head.appendChild(script);
     return () => script.remove();
   }, [client]);
-  const api = async (url: string, body: any, token: string) => {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-    const result = await response.json();
-    if (!response.ok)
-      throw Error(result.error?.message || "Błąd pobierania raportu");
-    return result;
-  };
+
   async function load(token: string) {
     setBusy(true);
     setMessage("Pobieram prywatne raporty z Google…");
+    setGaMessage("");
+    setSearchMessage("");
+    setStats(null);
+    setTop([]);
+    setCampaigns([]);
+    setCampaignMessage("");
+    setSearchSummaryNow(null);
+    setSearchSummaryPrevious(null);
+    setSearchPages([]);
+    setSearchQueries([]);
+    let gaLoaded = false;
+    let campaignLoaded = false;
+    const periods = reportPeriods();
+    const analyticsBase =
+      "https://analyticsdata.googleapis.com/v1beta/properties/" +
+      property +
+      ":runReport";
+    const analyticsRequest = (
+      period: { startDate: string; endDate: string },
+      dimensions: { name: string }[] = [],
+      metrics: { name: string }[] = [{ name: "activeUsers" }],
+    ) => ({
+      dateRanges: [period],
+      ...(dimensions.length ? { dimensions } : {}),
+      metrics,
+    });
+
     try {
-      const base =
-        "https://analyticsdata.googleapis.com/v1beta/properties/" +
-        property +
-        ":runReport";
-      const report = await api(
-        base,
-        {
-          dateRanges: [{ startDate: "27daysAgo", endDate: "today" }],
-          metrics: [
-            { name: "activeUsers" },
-            { name: "sessions" },
-            { name: "screenPageViews" },
-          ],
-        },
-        token,
-      );
-      setStats(
-        report.rows?.[0]?.metricValues?.map((v: any) => v.value) || [
-          "0",
-          "0",
-          "0",
-        ],
-      );
-      const pages = await api(
-        base,
-        {
-          dateRanges: [{ startDate: "27daysAgo", endDate: "today" }],
-          dimensions: [{ name: "pagePath" }],
-          metrics: [{ name: "screenPageViews" }],
-          orderBys: [{ metric: { metricName: "screenPageViews" }, desc: true }],
-          limit: 10,
-        },
-        token,
-      );
-      setTop(pages.rows || []);
-      try {
-        const activity = await api(
-          base,
+      const [current, previous, pages] = await Promise.all([
+        api<ReportResult>(
+          analyticsBase,
+          analyticsRequest(
+            periods.analytics.current,
+            [],
+            [
+              { name: "activeUsers" },
+              { name: "sessions" },
+              { name: "screenPageViews" },
+            ],
+          ),
+          token,
+        ),
+        api<ReportResult>(
+          analyticsBase,
+          analyticsRequest(
+            periods.analytics.previous,
+            [],
+            [
+              { name: "activeUsers" },
+              { name: "sessions" },
+              { name: "screenPageViews" },
+            ],
+          ),
+          token,
+        ),
+        api<ReportResult>(
+          analyticsBase,
           {
-            dateRanges: [{ startDate: "27daysAgo", endDate: "today" }],
-            dimensions: [
+            ...analyticsRequest(
+              periods.analytics.current,
+              [{ name: "pagePath" }],
+              [{ name: "screenPageViews" }],
+            ),
+            orderBys: [
+              { metric: { metricName: "screenPageViews" }, desc: true },
+            ],
+            limit: "10",
+          },
+          token,
+        ),
+      ]);
+      setStats({ current: rowValues(current), previous: rowValues(previous) });
+      setTop(pages.rows || []);
+      setGaMessage(
+        "GA4: ostatnie 28 dni w porównaniu z poprzednimi 28 dniami.",
+      );
+      gaLoaded = true;
+    } catch (error) {
+      setStats(null);
+      setTop([]);
+      setGaMessage("Nie pobrano raportu GA4: " + errorMessage(error));
+    }
+
+    try {
+      const campaign = await api<ReportResult>(
+        analyticsBase,
+        {
+          ...analyticsRequest(
+            periods.analytics.current,
+            [
               { name: "pagePath" },
               { name: "deviceCategory" },
               { name: "operatingSystem" },
               { name: "browser" },
               { name: "city" },
             ],
-            metrics: [{ name: "eventCount" }],
-            dimensionFilter: {
-              filter: {
-                fieldName: "eventName",
-                stringFilter: { matchType: "EXACT", value: "campaign_open" },
-              },
+            [{ name: "eventCount" }],
+          ),
+          dimensionFilter: {
+            filter: {
+              fieldName: "eventName",
+              stringFilter: { matchType: "EXACT", value: "campaign_open" },
             },
-            orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],
-            limit: 100,
+          },
+          orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],
+          limit: "100",
+        },
+        token,
+      );
+      setCampaigns(campaign.rows || []);
+      setCampaignMessage(
+        campaign.rows?.length
+          ? "Zarejestrowane otwarcia po zgodzie na Analytics."
+          : "Brak przetworzonych otwarć linków i QR w ostatnich 28 dniach.",
+      );
+      campaignLoaded = true;
+    } catch (error) {
+      setCampaigns([]);
+      setCampaignMessage(
+        "Nie udało się pobrać raportu linków i QR: " + errorMessage(error),
+      );
+    }
+
+    try {
+      const endpoint = (resource: string) =>
+        "https://www.googleapis.com/webmasters/v3/sites/" +
+        encodeURIComponent(resource) +
+        "/searchAnalytics/query";
+      const properties = [
+        siteUrl.replace(/\/+$/, "") + "/",
+        "sc-domain:" + new URL(siteUrl).hostname,
+      ];
+      const failures: string[] = [];
+      let resource: string | undefined;
+      let currentSummary: SearchResult | undefined;
+      for (const candidate of properties) {
+        try {
+          currentSummary = await api<SearchResult>(
+            endpoint(candidate),
+            searchRequest(periods.searchConsole.current),
+            token,
+          );
+          resource = candidate;
+          break;
+        } catch (error) {
+          failures.push(`${candidate}: ${errorMessage(error)}`);
+        }
+      }
+      if (!resource || !currentSummary)
+        throw Error(
+          "Brak dostępu do usługi Search Console. " + failures.join(" | "),
+        );
+
+      const [previous, pages, queries] = await Promise.allSettled([
+        api<SearchResult>(
+          endpoint(resource),
+          searchRequest(periods.searchConsole.previous),
+          token,
+        ),
+        api<SearchResult>(
+          endpoint(resource),
+          {
+            ...searchRequest(periods.searchConsole.current),
+            dimensions: ["page"],
           },
           token,
-        );
-        setCampaigns(activity.rows || []);
-        setCampaignMessage(
-          activity.rows?.length
-            ? "Zarejestrowane otwarcia po zgodzie na Analytics. Zdarzenie campaign_open; ostatnie 28 dni z dzisiaj."
-            : "Brak przetworzonych otwarć linków i QR w tym okresie. Nowe zdarzenia sprawdzisz najpierw w raporcie czasu rzeczywistego.",
-        );
-      } catch (e) {
-        setCampaignMessage("Raport linków: " + (e as Error).message);
+        ),
+        api<SearchResult>(
+          endpoint(resource),
+          {
+            ...searchRequest(periods.searchConsole.current),
+            dimensions: ["query"],
+          },
+          token,
+        ),
+      ]);
+      setSearchSummaryNow(searchSummary(currentSummary));
+      const errors: string[] = [];
+      if (previous.status === "fulfilled")
+        setSearchSummaryPrevious(searchSummary(previous.value));
+      else {
+        setSearchSummaryPrevious(null);
+        errors.push("porównanie okresów: " + errorMessage(previous.reason));
       }
-      setMessage(
-        "GA4: ostatnie 28 dni. Dane widzisz tylko w tej sesji przeglądarki.",
+      if (pages.status === "fulfilled") setSearchPages(pages.value.rows || []);
+      else {
+        setSearchPages([]);
+        errors.push("popularne strony: " + errorMessage(pages.reason));
+      }
+      if (queries.status === "fulfilled")
+        setSearchQueries(queries.value.rows || []);
+      else {
+        setSearchQueries([]);
+        errors.push("zapytania: " + errorMessage(queries.reason));
+      }
+      setSearchMessage(
+        `Search Console: dane do ${periods.searchConsole.current.endDate}, usługa ${resource}.` +
+          (errors.length ? " Nie pobrano: " + errors.join(" · ") : ""),
       );
-      try {
-        const end = new Date(Date.now() - 3 * 86400000)
-            .toISOString()
-            .slice(0, 10),
-          start = new Date(Date.now() - 30 * 86400000)
-            .toISOString()
-            .slice(0, 10);
-        let results: any = null;
-        for (const resource of [
-          siteUrl + "/",
-          "sc-domain:" + new URL(siteUrl).hostname,
-        ]) {
-          try {
-            results = await api(
-              "https://www.googleapis.com/webmasters/v3/sites/" +
-                encodeURIComponent(resource) +
-                "/searchAnalytics/query",
-              {
-                startDate: start,
-                endDate: end,
-                dimensions: ["page"],
-                rowLimit: 10,
-              },
-              token,
-            );
-            break;
-          } catch {}
-        }
-        if (!results) throw Error("Brak dostępu do Search Console");
-        setSearch(results.rows || []);
-      } catch {
-        setMessage(
-          "Raport GA4 pobrany. Search Console: sprawdź dostęp do usługi typu prefiks URL " +
-            siteUrl +
-            "/ lub do usługi domenowej. Otwórz bezpośredni raport Google, aby sprawdzić uprawnienia.",
-        );
-      }
-    } catch (e) {
-      setMessage("Nie pobrano danych: " + (e as Error).message);
+      setMessage(
+        errors.length || !gaLoaded || !campaignLoaded
+          ? "Raporty Google pobrane częściowo. Szczegóły znajdują się przy sekcjach."
+          : "Raporty Google pobrane. Prywatne dane są dostępne tylko w tej sesji przeglądarki.",
+      );
+    } catch (error) {
+      setSearchSummaryNow(null);
+      setSearchSummaryPrevious(null);
+      setSearchPages([]);
+      setSearchQueries([]);
+      setSearchMessage("Nie pobrano Search Console: " + errorMessage(error));
+      setMessage("Raporty pobrane częściowo. " + errorMessage(error));
     } finally {
       setBusy(false);
     }
   }
+
   function connect() {
     if (
       !/^\d+$/.test(property) ||
       !client.endsWith(".apps.googleusercontent.com")
     ) {
       setMessage(
-        "Wpisz poprawny numer usługi oraz publiczny OAuth Client ID aplikacji internetowej.",
+        "Wpisz poprawny numer usługi GA4 oraz publiczny OAuth Client ID aplikacji internetowej.",
       );
       return;
     }
-    const g = (window as any).google;
-    if (!g?.accounts?.oauth2) {
+    const oauth = (window as GoogleWindow).google?.accounts?.oauth2;
+    if (!oauth) {
       setMessage("Poczekaj na wczytanie Google lub sprawdź blokadę skryptów.");
       return;
     }
-    const oauth = g.accounts.oauth2.initTokenClient({
+    const tokenClient = oauth.initTokenClient({
       client_id: client,
       scope:
         "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly",
-      callback: (response: any) =>
+      callback: (response) =>
         response.access_token
           ? load(response.access_token)
           : setMessage(
@@ -194,22 +399,23 @@ export default function GoogleReports({
                   "brak tokenu") +
                 ". Możesz otworzyć raport bezpośrednio w Google.",
             ),
-      error_callback: (error: any) =>
+      error_callback: (error) =>
         setMessage(
           "Logowanie nie zostało zakończone (" +
             (error.type || "przerwane") +
-            "). Zezwól na okno logowania i sprawdź autoryzowane źródło https://mostpomocy.pl w Google Cloud.",
+            "). Sprawdź dostęp i autoryzowane źródło https://mostpomocy.pl w Google Cloud.",
         ),
     });
-    oauth.requestAccessToken();
+    tokenClient.requestAccessToken();
   }
+
   return (
     <section className="follow-box" aria-labelledby="google-reports-heading">
       <h2 id="google-reports-heading">Twoje raporty Google</h2>
       <p>
-        Rzeczywiste dane z GA4 i Search Console po zalogowaniu. Raporty i token
-        dostępu pozostają w pamięci tej przeglądarki; nie publikujemy ich w
-        repozytorium.
+        Prywatne dane z GA4 i Search Console pobierzesz po zalogowaniu Google.
+        Token dostępu nie jest zapisywany; raporty są widoczne tylko w tej sesji
+        przeglądarki.
       </p>
       <details>
         <summary>Ustaw połączenie z Google</summary>
@@ -217,16 +423,16 @@ export default function GoogleReports({
           W Google Cloud włącz Analytics Data API i Search Console API, utwórz
           klienta OAuth typu „aplikacja internetowa” i dodaj autoryzowane źródło
           https://mostpomocy.pl. Wklej publiczny Client ID oraz numer usługi GA4
-          w ustawieniach Pages CMS albo poniżej. To jednorazowa konfiguracja
-          właściciela. Nie wpisuj klucza prywatnego ani Client Secret.
+          w ustawieniach Pages CMS albo poniżej. Nie wpisuj klucza prywatnego
+          ani Client Secret.
         </p>
         <label>
           Publiczny Google OAuth Client ID
           <input
             value={client}
-            onChange={(e) => {
+            onChange={(event) => {
               setReady(false);
-              setClient(e.target.value);
+              setClient(event.target.value);
             }}
             autoComplete="off"
           />
@@ -235,7 +441,7 @@ export default function GoogleReports({
           Numer usługi GA4
           <input
             value={property}
-            onChange={(e) => setProperty(e.target.value)}
+            onChange={(event) => setProperty(event.target.value)}
             inputMode="numeric"
           />
         </label>
@@ -245,14 +451,8 @@ export default function GoogleReports({
         onClick={connect}
         disabled={!ready || !property || busy}
       >
-        Zaloguj w Google i pobierz raporty
+        {busy ? "Pobieram raporty…" : "Zaloguj w Google i pobierz raporty"}
       </button>
-      {!client && (
-        <p>
-          Połączenie API czeka na publiczny Client ID. Obecne śledzenie GA4
-          działa niezależnie od tego raportu, po zgodzie czytelnika.
-        </p>
-      )}
       <p role="status">{message}</p>
       <p>
         <a
@@ -271,10 +471,11 @@ export default function GoogleReports({
           Raport linków i QR ↗
         </a>
       </p>
+      {gaMessage && <p role="status">{gaMessage}</p>}
       {campaignMessage && <p role="status">{campaignMessage}</p>}
       {campaigns.length > 0 && (
         <div className="report-table-wrap">
-          <h3>Otwarcia krótkich linków i QR</h3>
+          <h3>Otwarcia krótkich linków i QR · 28 dni</h3>
           <table className="report-table">
             <thead>
               <tr>
@@ -285,37 +486,48 @@ export default function GoogleReports({
                   "Przeglądarka",
                   "Miasto (przybliżone)",
                   "Otwarcia",
-                ].map((s) => (
-                  <th key={s}>{s}</th>
+                ].map((heading) => (
+                  <th key={heading}>{heading}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {campaigns.map((r, i) => (
-                <tr key={i}>
-                  {r.dimensionValues?.map((v, j) => (
-                    <td key={j}>{v.value}</td>
+              {campaigns.map((row, index) => (
+                <tr key={index}>
+                  {row.dimensionValues?.map((value, dimensionIndex) => (
+                    <td key={dimensionIndex}>{value.value}</td>
                   ))}
-                  <td>{r.metricValues?.[0]?.value}</td>
+                  <td>{row.metricValues?.[0]?.value}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      {stats.length > 0 && (
-        <div className="dashboard-stats">
-          {["Aktywni użytkownicy", "Sesje", "Odsłony"].map((name, i) => (
-            <div className="dashboard-stat" key={name}>
-              <strong>{Number(stats[i]).toLocaleString("pl-PL")}</strong>
-              <span>{name} · 28 dni</span>
-            </div>
-          ))}
+      {stats && (
+        <div>
+          <h3>GA4 · 28 dni vs poprzednie 28 dni</h3>
+          <div className="dashboard-stats">
+            {["Aktywni użytkownicy", "Sesje", "Odsłony"].map((name, index) => (
+              <div className="dashboard-stat" key={name}>
+                <strong>
+                  {Number(stats.current[index] || 0).toLocaleString("pl-PL")}
+                </strong>
+                <span>{name}</span>
+                <small>
+                  {renderPercentChange(
+                    Number(stats.current[index] || 0),
+                    Number(stats.previous[index] || 0),
+                  )}
+                </small>
+              </div>
+            ))}
+          </div>
         </div>
       )}
       {top.length > 0 && (
         <div className="report-table-wrap">
-          <h3>Najczęściej czytane strony</h3>
+          <h3>Najczęściej czytane strony · 28 dni</h3>
           <table className="report-table">
             <thead>
               <tr>
@@ -324,37 +536,142 @@ export default function GoogleReports({
               </tr>
             </thead>
             <tbody>
-              {top.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.dimensionValues?.[0]?.value}</td>
-                  <td>{r.metricValues?.[0]?.value}</td>
+              {top.map((row, index) => (
+                <tr key={index}>
+                  <td>{row.dimensionValues?.[0]?.value}</td>
+                  <td>{row.metricValues?.[0]?.value}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      {search.length > 0 && (
+      {searchMessage && <p role="status">{searchMessage}</p>}
+      {searchSummaryNow && (
+        <div>
+          <h3>Search Console · 28 dni do 3 dni temu</h3>
+          {searchSummaryPrevious ? (
+            <div className="dashboard-stats">
+              {[
+                {
+                  label: "Kliknięcia",
+                  value: searchSummaryNow.clicks,
+                  previous: searchSummaryPrevious.clicks,
+                },
+                {
+                  label: "Wyświetlenia",
+                  value: searchSummaryNow.impressions,
+                  previous: searchSummaryPrevious.impressions,
+                },
+                {
+                  label: "CTR",
+                  value: searchSummaryNow.ctr * 100,
+                  previous: searchSummaryPrevious.ctr * 100,
+                  suffix: "%",
+                  differenceSuffix: " p.p.",
+                  digits: 2,
+                },
+                {
+                  label: "Śr. pozycja",
+                  value: searchSummaryNow.position,
+                  previous: searchSummaryPrevious.position,
+                  digits: 1,
+                },
+              ].map((metric) => (
+                <div className="dashboard-stat" key={metric.label}>
+                  <strong>
+                    {metric.value.toLocaleString("pl-PL", {
+                      maximumFractionDigits: metric.digits || 0,
+                    })}
+                    {metric.suffix || ""}
+                  </strong>
+                  <span>{metric.label}</span>
+                  <small>
+                    {renderDifference(
+                      metric.value,
+                      metric.previous,
+                      metric.digits || 0,
+                      metric.differenceSuffix || "",
+                    )}
+                  </small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p>
+              Kliknięcia: {searchSummaryNow.clicks.toLocaleString("pl-PL")} ·
+              wyświetlenia:{" "}
+              {searchSummaryNow.impressions.toLocaleString("pl-PL")}
+            </p>
+          )}
+        </div>
+      )}
+      {searchPages.length > 0 && (
         <div className="report-table-wrap">
-          <h3>Wyniki Google Search Console</h3>
-          <p>
-            Dane za 28 dni, do trzech dni przed dzisiaj. Nowsze dane Google mogą
-            być jeszcze niekompletne.
-          </p>
+          <h3>Strony z wyników Google</h3>
           <table className="report-table">
             <thead>
               <tr>
                 <th>Strona</th>
                 <th>Kliknięcia</th>
                 <th>Wyświetlenia</th>
+                <th>CTR</th>
+                <th>Śr. pozycja</th>
               </tr>
             </thead>
             <tbody>
-              {search.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.keys?.[0]}</td>
-                  <td>{r.clicks}</td>
-                  <td>{r.impressions}</td>
+              {searchPages.map((row, index) => (
+                <tr key={row.keys?.[0] || index}>
+                  <td>{row.keys?.[0]}</td>
+                  <td>{row.clicks.toLocaleString("pl-PL")}</td>
+                  <td>{row.impressions.toLocaleString("pl-PL")}</td>
+                  <td>
+                    {(row.ctr * 100).toLocaleString("pl-PL", {
+                      maximumFractionDigits: 1,
+                    })}
+                    %
+                  </td>
+                  <td>
+                    {row.position.toLocaleString("pl-PL", {
+                      maximumFractionDigits: 1,
+                    })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {searchQueries.length > 0 && (
+        <div className="report-table-wrap">
+          <h3>Zapytania prowadzące do strony</h3>
+          <table className="report-table">
+            <thead>
+              <tr>
+                <th>Zapytanie</th>
+                <th>Kliknięcia</th>
+                <th>Wyświetlenia</th>
+                <th>CTR</th>
+                <th>Śr. pozycja</th>
+              </tr>
+            </thead>
+            <tbody>
+              {searchQueries.map((row, index) => (
+                <tr key={row.keys?.[0] || index}>
+                  <td>{row.keys?.[0]}</td>
+                  <td>{row.clicks.toLocaleString("pl-PL")}</td>
+                  <td>{row.impressions.toLocaleString("pl-PL")}</td>
+                  <td>
+                    {(row.ctr * 100).toLocaleString("pl-PL", {
+                      maximumFractionDigits: 1,
+                    })}
+                    %
+                  </td>
+                  <td>
+                    {row.position.toLocaleString("pl-PL", {
+                      maximumFractionDigits: 1,
+                    })}
+                  </td>
                 </tr>
               ))}
             </tbody>

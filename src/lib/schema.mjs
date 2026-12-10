@@ -460,3 +460,7 @@ export function clean(resource, input) {
 export const visible = (item, now = Date.now()) =>
   ["published", "scheduled"].includes(item.status) &&
   (!item.published_at || Date.parse(item.published_at) <= now);
+export const indexable = (item, now = Date.now()) =>
+  visible(item, now) && item.noindex !== true;
+export const canonicalMatches = (item, url) =>
+  !item.canonical_url || item.canonical_url === url;
