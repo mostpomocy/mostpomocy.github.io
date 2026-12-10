@@ -1,4 +1,5 @@
 import { discoverable, settings, siteURL, xml } from "../lib/discovery";
+import { canonicalMatches } from "../lib/schema.mjs";
 import { rows, galleryPath, pagePath, type RecordData } from "../lib/content";
 export function GET() {
   const documents: (RecordData & {path: string})[] = [
@@ -10,7 +11,7 @@ export function GET() {
   const byPath = new Map(documents.map(p => [p.path, p]));
   const entries = settings().allow_indexing ? discoverable().filter(p => {
     const doc = byPath.get(p.path);
-    return !doc?.canonical_url || doc.canonical_url === siteURL(p.path);
+    return !doc || canonicalMatches(doc, siteURL(p.path));
   }) : [];
   function images(path: string) {
     const doc = byPath.get(path);

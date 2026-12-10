@@ -2,7 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { validate } from "./validate.mjs";
-import { visible } from "../src/lib/schema.mjs";
+import {
+  canonicalMatches,
+  indexable,
+  visible,
+} from "../src/lib/schema.mjs";
 import { pageArticles } from "../src/lib/page-news.mjs";
 const all = validate();
 const homePage = fs.readFileSync("dist/index.html", "utf8");
@@ -79,7 +83,7 @@ if (all.settings[0].allow_indexing) for (const file of files) {
 assert.match(map, /xmlns:image="http:\/\/www.google.com\/schemas\/sitemap-image\/1.1"/);
 assert.ok(fs.existsSync('dist/mapa-strony/index.html'));
 const localPosts = all.posts
-  .filter((post) => visible(post) && !post.noindex && post.scope === "sosnowiec")
+  .filter((post) => indexable(post) && post.scope === "sosnowiec")
   .sort(
     (a, b) =>
       Date.parse(b.published_at || b.updated_at) -
@@ -122,6 +126,22 @@ for (const [index, post] of localPosts.entries())
     `Blog Sosnowiec nie pokazuje artykułów od najnowszego: ${post.title}`,
   );
 const localFeed = fs.readFileSync("dist/sosnowiec/feed.xml", "utf8");
+const publicationFeed = fs.readFileSync("dist/feed.xml", "utf8");
+for (const post of all.posts) {
+  const url = `https://mostpomocy.pl/artykuly/${post.slug}/`;
+  const expected = indexable(post) && canonicalMatches(post, url);
+  const feed = post.scope === "sosnowiec" ? localFeed : publicationFeed;
+  assert.equal(
+    sitemapURLs.includes(url),
+    expected,
+    `Sitemap nie zgadza się ze statusem artykułu: ${post.title}`,
+  );
+  assert.equal(
+    feed.includes(`<link>${url}</link>`),
+    expected,
+    `RSS nie zgadza się ze statusem artykułu: ${post.title}`,
+  );
+}
 for (const post of localPosts)
   assert.ok(
     localFeed.includes(`/artykuly/${post.slug}/`),
@@ -169,10 +189,37 @@ assert.match(
 const searchHTML = fs.readFileSync("dist/szukaj/index.html", "utf8");
 assert.match(searchHTML, /Zbiórka żywności w Sosnowcu/);
 assert.match(searchHTML, /\/sosnowiec\/ratujemy-zbiorke\//);
+const searchData = JSON.parse(
+  searchHTML.match(
+    /<script[^>]*id="search-data"[^>]*>([\s\S]*?)<\/script>/,
+  )?.[1] || "null",
+);
+assert.ok(Array.isArray(searchData), "Brak statycznego indeksu wyszukiwarki");
+for (const post of all.posts) {
+  const url = `/artykuly/${post.slug}/`;
+  assert.equal(
+    searchData.some((entry) => entry.url === url),
+    indexable(post) &&
+      canonicalMatches(post, `https://mostpomocy.pl${url}`),
+    `Wyszukiwarka nie zgadza się ze statusem artykułu: ${post.title}`,
+  );
+}
+for (const page of all.pages) {
+  const url = `/${page.section === "sosnowiec" ? "sosnowiec/" : ""}${page.slug}/`;
+  assert.equal(
+    searchData.some((entry) => entry.url === url),
+    indexable(page) &&
+      canonicalMatches(page, `https://mostpomocy.pl${url}`),
+    `Wyszukiwarka nie zgadza się ze statusem podstrony: ${page.title}`,
+  );
+}
 const htmlSitemap = fs.readFileSync("dist/mapa-strony/index.html", "utf8");
 assert.match(htmlSitemap, /Kanały RSS/);
 assert.match(htmlSitemap, /href="\/sosnowiec\/feed\.xml"/);
 assert.match(fs.readFileSync('dist/admin/index.html', 'utf8'), /Asystent SEO/);
+const dashboardHTML = fs.readFileSync("dist/admin/index.html", "utf8");
+assert.match(dashboardHTML, /Artykuły, RSS i wyszukiwarki/);
+assert.match(dashboardHTML, /obecności artykułu w Google News/);
 assert.equal(
   sitemapURLs.length,
   new Set(sitemapURLs).size,
@@ -341,26 +388,44 @@ if (all.settings[0].faq.length)
   assert.equal(faqData.mainEntity.length, all.settings[0].faq.length);
 
 // Every newly published CMS page is discoverable without editing a URL list.
-const publicationFeed = fs.readFileSync("dist/feed.xml", "utf8");
 for (const page of all.pages) {
   const pathname = `/${page.section === "sosnowiec" ? "sosnowiec/" : ""}${page.slug}/`;
   const url = "https://mostpomocy.pl" + pathname;
-  if (visible(page) && !page.noindex) {
-    assert.ok(
-      sitemapURLs.includes(url),
-      `Nowa podstrona nieobecna w mapie: ${url}`,
-    );
+  const isDiscoverable =
+    indexable(page) && canonicalMatches(page, url);
+  assert.equal(
+    sitemapURLs.includes(url),
+    isDiscoverable,
+    `Sitemap nie zgadza się ze statusem podstrony: ${page.title}`,
+  );
+  const topicFeedPath = `dist${pathname}feed.xml`;
+  assert.equal(
+    fs.existsSync(topicFeedPath),
+    isDiscoverable,
+    `Kanał RSS działu nie zgadza się ze statusem podstrony: ${page.title}`,
+  );
+  if (indexable(page)) {
     if (page.section === "sosnowiec")
       assert.ok(!publicationFeed.includes(`<link>${url}</link>`));
     else
-      assert.ok(
+      assert.equal(
         publicationFeed.includes(`<link>${url}</link>`),
-        `Nowa podstrona nieobecna w RSS: ${url}`,
+        isDiscoverable,
+        `RSS nie zgadza się ze statusem podstrony: ${page.title}`,
       );
-    const topicFeed = fs.readFileSync("dist" + pathname + "feed.xml", "utf8");
+  }
+  if (isDiscoverable) {
+    const topicFeed = fs.readFileSync(topicFeedPath, "utf8");
     for (const post of pageArticles(
       page,
-      all.posts.filter((post) => visible(post) && !post.noindex),
+      all.posts.filter(
+        (post) =>
+          indexable(post) &&
+          canonicalMatches(
+            post,
+            `https://mostpomocy.pl/artykuly/${post.slug}/`,
+          ),
+      ),
     )) {
       assert.ok(
         topicFeed.includes(`/artykuly/${post.slug}/`),
