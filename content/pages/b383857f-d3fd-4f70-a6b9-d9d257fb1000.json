@@ -7,6 +7,24 @@
   "local_category_id": "fb432543-5a77-4d47-b68e-8a9ac5677ad5",
   "excerpt": "Zbiórka żywności w Sosnowcu trwa. Sprawdź, jakie produkty są potrzebne, gdzie przekazać dary przy ul. Rzeźniczej 12 i jak skontaktować się z wolontariuszami.",
   "body": "<h2>Jak pomóc w zbiórce żywności w Sosnowcu?</h2><p>Zbieramy trwałą żywność do paczek dla osób i rodzin objętych wsparciem Zespołu Pracy Socjalnej MOPS w Sosnowcu. Możesz przekazać produkty z poniższej listy albo skontaktować się z wolontariuszami, by uzgodnić szczegóły.</p><h2>Jakie produkty można przekazać?</h2><p>Przyjmujemy trwałe produkty spożywcze z długim terminem przydatności:</p><ul><li><p>makaron, ryż, kaszę, mąkę i cukier;</p></li><li><p>olej oraz konserwy;</p></li><li><p>kawę i herbatę;</p></li><li><p>dżemy, mleko UHT i płatki śniadaniowe;</p></li><li><p>słodycze dla dzieci.</p></li></ul><h2>Gdzie przekazać dary?</h2><p><strong>Punkt zbiórki:</strong> ul. Rzeźnicza 12, V piętro, 41-200 Sosnowiec, przy Zespole Pracy Socjalnej.</p><p>Na stronie nie podano godzin przyjmowania darów ani daty zakończenia zbiórki. Przed wizytą skontaktuj się z wolontariuszami, aby potwierdzić możliwość przekazania produktów.</p><p><strong>E-mail:</strong> <a href=\"mailto:mostpomocy@gmail.com\">mostpomocy@gmail.com</a><br><strong>Facebook:</strong> <a href=\"https://www.facebook.com/share/1AFx1j3CTq/?mibextid=wwXIfr\">napisz do MostPomocy</a></p><h2>Nie możesz przynieść produktów?</h2><p>Możesz udostępnić informację o zbiórce albo zorganizować zbiórkę trwałej żywności w swojej szkole, firmie lub sąsiedztwie. Jeśli chcesz pomóc przy działaniach wolontariackich, <a href=\"/sosnowiec/wolontariat-mops-sosnowiec/\">sprawdź informacje o wolontariacie MOPS w Sosnowcu</a>.</p><h2>Komu pomagają zebrane produkty?</h2><p>Produkty są przeznaczone do paczek dla osób i rodzin objętych wsparciem Zespołu Pracy Socjalnej w Sosnowcu. Dane osób korzystających z pomocy nie są publikowane, by chronić ich prywatność.</p>",
+  "faq": [
+    {
+      "question": "Jakie produkty można przekazać na zbiórkę żywności w Sosnowcu?",
+      "answer": "Przyjmujemy trwałe produkty z długim terminem przydatności, m.in. makaron, ryż, kaszę, mąkę, cukier, olej, konserwy, kawę, herbatę, dżemy, mleko UHT, płatki i słodycze dla dzieci."
+    },
+    {
+      "question": "Gdzie znajduje się punkt zbiórki?",
+      "answer": "Dary można przekazać w punkcie przy Zespole Pracy Socjalnej, ul. Rzeźnicza 12, V piętro, 41-200 Sosnowiec. Przed wizytą skontaktuj się z wolontariuszami, aby ustalić godziny."
+    },
+    {
+      "question": "Czy można przekazać pieniądze zamiast żywności?",
+      "answer": "Nie. Zbiórka dotyczy produktów spożywczych, a nie pieniędzy."
+    },
+    {
+      "question": "Jak skontaktować się w sprawie zbiórki?",
+      "answer": "Napisz na mostpomocy@gmail.com lub skontaktuj się z MostPomocy przez Facebook. Godziny przyjmowania darów najlepiej potwierdzić przed przyjazdem."
+    }
+  ],
   "show_updates": false,
   "tiles": [
     {
@@ -48,29 +66,11 @@
       "text": "Produkty są przeznaczone dla osób i rodzin objętych wsparciem. Ich dane nie są publikowane, aby chronić prywatność."
     }
   ],
-  "faq": [
-    {
-      "question": "Jakie produkty można przekazać na zbiórkę żywności w Sosnowcu?",
-      "answer": "Przyjmujemy trwałe produkty z długim terminem przydatności, m.in. makaron, ryż, kaszę, mąkę, cukier, olej, konserwy, kawę, herbatę, dżemy, mleko UHT, płatki i słodycze dla dzieci."
-    },
-    {
-      "question": "Gdzie znajduje się punkt zbiórki?",
-      "answer": "Dary można przekazać w punkcie przy Zespole Pracy Socjalnej, ul. Rzeźnicza 12, V piętro, 41-200 Sosnowiec. Przed wizytą skontaktuj się z wolontariuszami, aby ustalić godziny."
-    },
-    {
-      "question": "Czy można przekazać pieniądze zamiast żywności?",
-      "answer": "Nie. Zbiórka dotyczy produktów spożywczych, a nie pieniędzy."
-    },
-    {
-      "question": "Jak skontaktować się w sprawie zbiórki?",
-      "answer": "Napisz na mostpomocy@gmail.com lub skontaktuj się z MostPomocy przez Facebook. Godziny przyjmowania darów najlepiej potwierdzić przed przyjazdem."
-    }
-  ],
   "related_category_id": "6594d854-9661-44d9-b015-d7b7c5dec1fa",
   "status": "published",
   "published_at": "2026-12-08T14:23:00.000Z",
   "updated_at": "2026-12-09T14:50:00.000Z",
-  "show_in_nav": true,
+  "show_in_nav": false,
   "menu_label": "Zbiórka żywności",
   "nav_order": 50,
   "seo_title": "Zbiórka żywności w Sosnowcu – gdzie przekazać dary",
