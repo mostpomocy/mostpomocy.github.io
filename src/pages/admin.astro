@@ -2,6 +2,8 @@
 import Base from "../layouts/Base.astro";
 import Editor from "../components/LocalEditor";
 import GoogleReports from "../components/GoogleReports";
+import DashboardWorkflow from "../components/DashboardWorkflow";
+import PublicationReadiness from "../components/PublicationReadiness.astro";
 import EditorialGuide from "../components/EditorialGuide.astro";
 import SEOAssistant from "../components/SEOAssistant";
 import { rows, published, settings } from "../lib/content";
@@ -44,6 +46,12 @@ const cms = `https://app.pagescms.org/${config.repository}/${config.branch}`;
           <span>Wizytówki jednostek</span>
         </div>
       </div>
+      <DashboardWorkflow
+        client:load
+        repository={config.repository}
+        branch={config.branch}
+      />
+      <PublicationReadiness posts={rows("posts")} pages={rows("pages")} cms={cms} />
       <nav class="admin-links" aria-label="Szybkie działania">
         <a class="button dark" href={cms + "/collection/links/new"}>
           + Skróć link / kod QR

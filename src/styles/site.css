@@ -3522,6 +3522,48 @@ body {
     40px Georgia,
     serif;
 }
+.dashboard-health,
+.dashboard-readiness {
+  max-width: none;
+}
+.dashboard-alert {
+  padding: 18px 20px;
+  margin: 18px 0;
+  border: 1px solid var(--line);
+  border-left: 5px solid #6c756c;
+  background: #eff2e9;
+}
+.dashboard-alert[data-tone="error"] {
+  border-left-color: #a42f26;
+  background: #f8e9e6;
+}
+.dashboard-alert[data-tone="success"] {
+  border-left-color: #287044;
+  background: #e8f1e8;
+}
+.dashboard-alert p:last-child {
+  margin-bottom: 0;
+}
+.dashboard-refresh {
+  margin-top: 12px;
+}
+.readiness-list {
+  padding-left: 24px;
+}
+.readiness-list > li {
+  margin: 18px 0;
+}
+.readiness-list ul {
+  margin: 8px 0;
+}
+.readiness-kind {
+  display: inline-block;
+  padding: 2px 8px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: #e1e9dd;
+  font-size: 0.85em;
+}
 .report-table {
   width: 100%;
   border-collapse: collapse;
