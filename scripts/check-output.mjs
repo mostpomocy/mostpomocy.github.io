@@ -10,7 +10,7 @@ import {
 import { pageArticles } from "../src/lib/page-news.mjs";
 const all = validate();
 const homePage = fs.readFileSync("dist/index.html", "utf8");
-assert.match(homePage, /Zbiórka żywności w Sosnowcu/);
+assert.match(homePage, /Pilny apel wolontariuszy w Sosnowcu/);
 assert.match(homePage, /href="\/sosnowiec\/ratujemy-zbiorke\/"/);
 assert.doesNotMatch(homePage, /news\.google\.com\/swg\/js/);
 const subscriptionArticle = all.posts.find((post) => visible(post));
@@ -220,6 +220,8 @@ assert.match(fs.readFileSync('dist/admin/index.html', 'utf8'), /Asystent SEO/);
 const dashboardHTML = fs.readFileSync("dist/admin/index.html", "utf8");
 assert.match(dashboardHTML, /Artykuły, RSS i wyszukiwarki/);
 assert.match(dashboardHTML, /obecności artykułu w Google News/);
+assert.match(dashboardHTML, /Stan publikacji/);
+assert.match(dashboardHTML, /Gotowość publikacji/);
 assert.equal(
   sitemapURLs.length,
   new Set(sitemapURLs).size,
