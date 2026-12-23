@@ -329,6 +329,84 @@ function PostList() {
     </List>
   );
 }
+function PdfAttachmentsPicker() {
+  const { getValues, setValue } = useFormContext();
+  const attachments = useWatch({ name: "attachments" }) || [];
+  const notify = useNotify();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ mb: 1 }}>
+        Prześlij PDF do artykułu. Maksymalny rozmiar: 20 MB.
+      </Typography>
+      <Button component="label" variant="outlined" disabled={busy}>
+        {busy ? "Przesyłanie…" : "+ Dodaj plik PDF"}
+        <input
+          hidden
+          type="file"
+          accept="application/pdf,.pdf"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            setBusy(true);
+            try {
+              const form = new FormData();
+              form.append("file", file);
+              form.append("kind", "pdf");
+              const result = await fetch("/api/upload", {
+                method: "POST",
+                body: form,
+              });
+              const json = (await result.json()) as any;
+              if (!result.ok) throw new Error(json.message);
+              const current = getValues("attachments") || [];
+              setValue(
+                "attachments",
+                [
+                  ...current,
+                  {
+                    title: file.name.replace(/\.pdf$/i, "") || "Dokument PDF",
+                    file: json.data.url,
+                    description: "",
+                  },
+                ].slice(0, 10),
+                { shouldDirty: true },
+              );
+              notify("PDF dodany do artykułu");
+            } catch (error) {
+              notify((error as Error).message, { type: "error" });
+            } finally {
+              setBusy(false);
+              event.target.value = "";
+            }
+          }}
+        />
+      </Button>
+      {attachments.map((attachment: any, index: number) =>
+        attachment?.file ? (
+          <Box
+            key={attachment.file + index}
+            sx={{ mt: 1.5, p: 1.5, border: "1px solid #d6ddd2" }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              {attachment.title || "Dokument PDF"}
+            </Typography>
+            <iframe
+              src={attachment.file + "#view=FitH"}
+              title={`Podgląd: ${attachment.title || "Dokument PDF"}`}
+              style={{
+                width: "100%",
+                height: 320,
+                marginTop: 8,
+                border: "1px solid #d6ddd2",
+              }}
+            />
+          </Box>
+        ) : null,
+      )}
+    </Box>
+  );
+}
 function Preview() {
   const record = useRecordContext();
   const resource = useResourceContext();
@@ -798,7 +876,30 @@ function PostFields() {
         fullWidth
       />
     </FormTab>,
-    <FormTab key="3" label="Historia zmian">
+    <FormTab key="3" label="Pliki PDF">
+      <PdfAttachmentsPicker />
+      <ArrayInput
+        source="attachments"
+        label="Pliki PDF artykułu (maksymalnie 10)"
+      >
+        <SimpleFormIterator>
+          <TextInput source="title" label="Tytuł dokumentu" fullWidth />
+          <TextInput
+            source="file"
+            label="Adres pliku PDF"
+            helperText="Adres /uploads/files/… lub pełny HTTPS do PDF"
+            fullWidth
+          />
+          <TextInput
+            source="description"
+            label="Krótki opis"
+            multiline
+            fullWidth
+          />
+        </SimpleFormIterator>
+      </ArrayInput>
+    </FormTab>,
+    <FormTab key="4" label="Historia zmian">
       <Revisions />
     </FormTab>,
   ];
@@ -828,6 +929,7 @@ function PostCreate() {
           image_alt: "",
           images: [],
           gallery_ids: [],
+          attachments: [],
           excerpt: "",
           body: "",
           seo_title: "",

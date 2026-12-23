@@ -183,6 +183,23 @@ const schemas = {
       )
       .max(20)
       .default([]),
+    attachments: z
+      .array(
+        z.object({
+          title: text.min(2).max(200),
+          file: z
+            .string()
+            .refine(
+              (value) =>
+                /^https:\/\/[^"'\s]+\.pdf(?:\?[^"'\s]*)?$/i.test(value) ||
+                /^\/uploads\/files\/[a-zA-Z0-9._/-]+\.pdf$/i.test(value),
+              "Wybierz plik PDF",
+            ),
+          description: text.max(600).default(""),
+        }),
+      )
+      .max(10)
+      .default([]),
     sources: text.max(15000).default(""),
     ...seo,
     ...publication,

@@ -60,8 +60,6 @@ export function localEditor() {
           if (url.pathname === "/api/upload") {
             if (req.method !== "POST")
               return send(405, { message: "Wymagany POST" });
-            if (Number(req.headers["content-length"] || 0) > 6 * 1024 * 1024)
-              throw new Error("Limit 5 MB");
             const request = new Request("http://127.0.0.1/api/upload", {
               method: "POST",
               headers: req.headers,
@@ -70,7 +68,32 @@ export function localEditor() {
             });
             const form = await request.formData();
             const file = form.get("file");
-            if (!(file instanceof File) || file.size > 5 * 1024 * 1024)
+            const kind = form.get("kind") === "pdf" ? "pdf" : "image";
+            if (!(file instanceof File))
+              throw new Error(kind === "pdf" ? "Wybierz plik PDF" : "Wybierz zdjęcie");
+            if (kind === "pdf") {
+              if (file.size > 20 * 1024 * 1024)
+                throw new Error("Limit PDF: 20 MB");
+              const bytes = new Uint8Array(await file.arrayBuffer());
+              const signature = String.fromCharCode(...bytes.slice(0, 5));
+              if (signature !== "%PDF-" || !/\.pdf$/i.test(file.name))
+                throw new Error("Dozwolony jest tylko prawidłowy plik PDF");
+              const id = crypto.randomUUID();
+              await fs.mkdir(path.join(root, "public/uploads/files"), { recursive: true });
+              await fs.writeFile(
+                path.join(root, "public/uploads/files", id + ".pdf"),
+                bytes,
+              );
+              return send(200, {
+                data: {
+                  id,
+                  name: file.name,
+                  url: "/uploads/files/" + id + ".pdf",
+                  alt: "",
+                },
+              });
+            }
+            if (file.size > 5 * 1024 * 1024)
               throw new Error("Wybierz zdjęcie do 5 MB");
             const bytes = new Uint8Array(await file.arrayBuffer());
             const ext =

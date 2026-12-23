@@ -244,6 +244,28 @@ content:
           value: "{fields.id}"
           label: "{fields.name}"
           multiple: true
+      - name: attachments
+        label: Pliki PDF do artykułu
+        description: Dodaj dokumenty PDF z podglądem i przyciskiem pobierania na stronie artykułu.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.title}"
+        fields:
+          - name: title
+            label: Tytuł dokumentu
+            type: string
+            required: true
+          - name: file
+            label: Plik PDF
+            type: file
+            required: true
+            options:
+              media: files
+          - name: description
+            label: Krótki opis (opcjonalnie)
+            type: text
       - name: images
         label: Galeria zdjęć pod artykułem
         description: Zdjęcia z tej galerii są wyświetlane po treści artykułu.

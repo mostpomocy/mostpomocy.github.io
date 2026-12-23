@@ -352,6 +352,57 @@ const cms = {
           "places",
           true,
         ),
+        reference("gallery_ids", "Powiązane galerie", "galleries", true),
+        {
+          name: "attachments",
+          label: "Pliki PDF do artykułu",
+          description:
+            "Dodaj dokumenty PDF z podglądem i przyciskiem pobierania na stronie artykułu.",
+          type: "object",
+          list: {
+            collapsible: { collapsed: true, summary: "{fields.title}" },
+          },
+          fields: [
+            f("title", "Tytuł dokumentu", "string", { required: true }),
+            f("file", "Plik PDF", "file", {
+              required: true,
+              options: { media: "files" },
+            }),
+            f("description", "Krótki opis (opcjonalnie)", "text"),
+          ],
+        },
+        {
+          name: "images",
+          label: "Galeria zdjęć pod artykułem",
+          description: "Zdjęcia z tej galerii są wyświetlane po treści artykułu.",
+          type: "object",
+          list: {
+            collapsible: { collapsed: true, summary: "{fields.caption}" },
+          },
+          fields: [
+            f("src", "Zdjęcie", "image", {
+              required: true,
+              options: { media: "images" },
+            }),
+            f("alt", "Opis alternatywny"),
+            f("caption", "Podpis"),
+          ],
+        },
+        {
+          name: "top_images",
+          label: "Zdjęcia wybrane osobno u góry (maksymalnie 3)",
+          type: "object",
+          list: {
+            collapsible: { collapsed: true, summary: "{fields.alt}" },
+          },
+          fields: [
+            f("src", "Zdjęcie", "image", {
+              required: true,
+              options: { media: "images" },
+            }),
+            f("alt", "Opis alternatywny"),
+          ],
+        },
         f("image", "Zdjęcie główne", "image", { options: { media: "images" } }),
         f("image_alt", "Opis alternatywny zdjęcia"),
         f("author", "Autor", "string", { default: "Igor Pabiańczyk" }),

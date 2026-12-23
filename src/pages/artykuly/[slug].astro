@@ -258,6 +258,35 @@ const breadcrumbStructured = {
       <article class="prose">
         <div set:html={body} />
         <PhotoGallery images={articleGalleryImages} />
+        {post.attachments.length > 0 && (
+          <section class="article-attachments" aria-labelledby="article-attachments-heading">
+            <h2 id="article-attachments-heading">Pliki do pobrania i podgląd</h2>
+            {post.attachments.map((attachment: { title: string; file: string; description?: string }) => (
+              <article class="article-attachment">
+                <div class="article-attachment-heading">
+                  <div>
+                    <h3>{attachment.title}</h3>
+                    {attachment.description && <p>{attachment.description}</p>}
+                  </div>
+                  <div class="article-attachment-actions">
+                    <a class="button" href={attachment.file} target="_blank" rel="noopener noreferrer">
+                      Otwórz PDF ↗
+                    </a>
+                    <a class="button" href={attachment.file} download>
+                      Pobierz PDF
+                    </a>
+                  </div>
+                </div>
+                <iframe
+                  class="article-pdf-preview"
+                  src={attachment.file + "#view=FitH"}
+                  title={`Podgląd PDF: ${attachment.title}`}
+                  loading="lazy"
+                />
+              </article>
+            ))}
+          </section>
+        )}
         {sources.length > 0 && (
           <section class="sources">
             <h2>Źródła i dalsza lektura</h2>
