@@ -15,9 +15,9 @@
   "gallery_ids": [
     "39c08d71-f8cd-4637-92cd-a15017381835"
   ],
-  "status": "draft",
-  "published_at": "2026-12-23T17:52:00.000Z",
-  "updated_at": "2026-12-23T17:52:00.000Z",
+  "status": "published",
+  "published_at": "2026-12-23T21:00:00.000Z",
+  "updated_at": "2026-12-23T21:00:00.000Z",
   "author": "Igor Pabiańczyk",
   "author_id": "3849e43e-3dfc-401d-ba4a-060b3ee8421f",
   "cover_style": "sage",
