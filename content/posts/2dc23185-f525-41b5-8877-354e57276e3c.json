@@ -42,6 +42,13 @@
       "answer": "Podstawą materiału są oficjalne dokumenty uzyskane w trybie dostępu do informacji publicznej z Ministerstwa Nauki i Szkolnictwa Wyższego — odpowiedź z 22 grudnia 2026 r. (znak BM-WKN.0181.469.2026.ANL) oraz pełna treść decyzji nr 12-D/2026 z 3 grudnia 2026 r. — zestawione z komunikatami MNiSW, UŚ i danymi przekazanymi przez Samorząd Studencki. Jednocześnie do Rektora UŚ został skierowany wniosek o informację publiczną dotyczący pięciu nierozstrzygniętych kwestii (uczelnia ma 14 dni na odpowiedź — po jej otrzymaniu artykuł zostanie zaktualizowany)."
     }
   ],
+  "tiles": [
+    {
+      "title": "Jak cięcia na UŚ wyglądają z Twojej perspektywy?",
+      "text": "Czekamy na odpowiedź Rektora UŚ na wniosek o informację publiczną, a równolegle zbieramy doświadczenia osób studiujących. Podziel się swoją sytuacją ze stypendium lub zapomogą w roku 2026/2027 (także po odmowie). Badanie jest w pełni anonimowe, trwa ok. 2 minuty i potrwa do 10 stycznia 2027 r.",
+      "url": "https://mostpomocy.pl/l/ankieta/"
+    }
+  ],
   "cover_style": "sage",
   "attachments": [
     {
