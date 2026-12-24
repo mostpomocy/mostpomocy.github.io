@@ -20,6 +20,28 @@
   "updated_at": "2026-12-24T14:20:00.000Z",
   "author": "Igor Pabiańczyk",
   "author_id": "3849e43e-3dfc-401d-ba4a-060b3ee8421f",
+  "faq": [
+    {
+      "question": "Kiedy na kontach pojawią się wyrównania stypendiów po głosowaniu w USOS?",
+      "answer": "Wyrównania za miesiące, w których przysługiwało świadczenie w semestrze zimowym, mają trafić na konta studentów najwcześniej w styczniu 2027 r. . Co ważne, wypłata nie nastąpi automatycznie — podwyżka wymaga zmiany wydanej wcześniej decyzji administracyjnej, dlatego każda uprawniona osoba będzie musiała wyrazić zgodę na tę zmianę w systemie USOS"
+    },
+    {
+      "question": "Ile dokładnie wyniosą stawki po wejściu w życie Wariantu 4?",
+      "answer": "Wybrany w głosowaniu Wariant 4  zakłada podwyżkę stypendium socjalnego oraz stypendium dla osób z niepełnosprawnościami o ok. 21%, a stypendium rektora o 50 zł. Według wyliczeń opartych na danych Samorządu Studenckiego średnie ważone stawek wyniosą[3][4]:\n\n* stypendium socjalne: ok. 1 288–1 295 zł (wobec średniej rocznej GUS za 2024/2025 r. wynoszącej 1 437,20 zł w przeliczeniu na 10 miesięcy),\n* stypendium dla osób z niepełnosprawnościami: ok. 943 zł (wobec 1 018,50 zł wg GUS),\n* stypendium rektora: 950–1 250 zł (wobec 862,30 zł wg GUS)"
+    },
+    {
+      "question": "Czy wynik głosowania w USOS jest już ostateczny?",
+      "answer": "Ankieta w USOS miała charakter konsultacyjny — wzięło w niej udział 1 018 osób, a Wariant 4 uzyskał 293 wskazania (28,8%) jako wybór główny oraz 50,0% poparcia w ocenie poszczególnych propozycji. Uczelniana Rada Samorządu Studenckiego poparła ten wariant i przekazała wyniki wraz ze swoją opinią władzom UŚ, które podejmują ostateczną decyzję wykonawczą."
+    },
+    {
+      "question": "Dlaczego w żadnym z wariantów nie podniesiono zapomóg?",
+      "answer": "Mimo że Samorząd Studencki w pierwszym komunikacie wskazywał (za ministerstwem), iż dodatkowa pula 1 687 000 zł powinna zasilić stypendia socjalne, dla osób z niepełnosprawnościami oraz zapomogi, żadna z czterech propozycji poddanych pod głosowanie w USOS nie uwzględniła podwyżki zapomóg. W danych przekazanych studentom przez URSS zapomogi (42 wnioski, kwoty indywidualne do 2 500 zł) nie zostały objęte siatką podwyżek."
+    },
+    {
+      "question": "Skąd pochodzą dokumenty i liczby przedstawione w artykule?",
+      "answer": "Podstawą materiału są oficjalne dokumenty uzyskane w trybie dostępu do informacji publicznej z Ministerstwa Nauki i Szkolnictwa Wyższego — odpowiedź z 22 grudnia 2026 r. (znak BM-WKN.0181.469.2026.ANL) oraz pełna treść decyzji nr 12-D/2026 z 3 grudnia 2026 r. — zestawione z komunikatami MNiSW, UŚ i danymi przekazanymi przez Samorząd Studencki. Jednocześnie do Rektora UŚ został skierowany wniosek o informację publiczną dotyczący pięciu nierozstrzygniętych kwestii (uczelnia ma 14 dni na odpowiedź — po jej otrzymaniu artykuł zostanie zaktualizowany)."
+    }
+  ],
   "cover_style": "sage",
   "attachments": [
     {
