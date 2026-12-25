@@ -28,6 +28,7 @@ export function discoverable() {
   );
   return [
     { path: "/", updated: "" },
+    { path: "/artykuly/", updated: "" },
     { path: "/blog/", updated: "" },
     { path: "/mapa-strony/", updated: "" },
     { path: "/sosnowiec/", updated: "" },
@@ -112,14 +113,6 @@ export function discoverable() {
         path: pagePath(p),
         updated: p.updated_at || p.published_at,
       })),
-    ...rows("categories")
-      .filter((c) => posts.some((p) => p.category_id === c.id))
-      .map((c) => ({ path: `/kategorie/${c.slug}/`, updated: "" })),
-    ...rows("tags")
-      .filter((t) =>
-        posts.some((p) => p.scope !== "sosnowiec" && p.tags.includes(t.id)),
-      )
-      .map((t) => ({ path: `/tagi/${t.slug}/`, updated: "" })),
     ...rows("tags")
       .filter((t) =>
         posts.some((p) => p.scope === "sosnowiec" && p.tags.includes(t.id)),

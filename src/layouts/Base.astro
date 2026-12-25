@@ -29,14 +29,25 @@ const {
   structured,
 } = Astro.props;
 const config = settings();
-const url = canonicalURL(Astro.url.pathname, config.site_url, canonical);
+const url = canonicalURL(
+  Astro.url.pathname,
+  Astro.site?.href || config.site_url,
+  canonical,
+);
+const feedPath = topicFeed
+  ? new URL(topicFeed, Astro.site || config.site_url).pathname
+  : "";
+const permittedFeed =
+  /^\/(?:feed\.xml|blog\/feed\.xml|artykuly\/feed\.xml|sosnowiec\/feed\.xml|(?:kategorie|tagi)\/[a-z0-9-]+\/feed\.xml)$/.test(
+    feedPath,
+  );
 const fullTitle = title
   ? title + " | " + config.title
   : config.title + " — " + config.author_name + " | Pomoc i praca socjalna";
 const desc = searchDescription(description, config.description);
 const robots =
   noindex || !config.allow_indexing
-    ? "noindex,follow"
+    ? "noindex, follow"
     : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 const nav = pages()
   .filter((p) => p.show_in_nav)
@@ -86,7 +97,7 @@ const data = [
       title="MostPomocy — nowe publikacje"
       href="/feed.xml"
     />
-    {topicFeed && (
+    {topicFeed && permittedFeed && (
       <link
         rel="alternate"
         type="application/rss+xml"

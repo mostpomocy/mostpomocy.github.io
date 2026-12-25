@@ -65,7 +65,7 @@ export function Consent({ measurementId }: { measurementId: string }) {
           <p>
             Za Twoją zgodą Google Analytics zmierzy odwiedziny. Możesz korzystać
             ze strony bez analityki.{" "}
-            <a href="/polityka-prywatnosci">Więcej informacji</a>
+            <a href="/polityka-prywatnosci/">Więcej informacji</a>
           </p>
           <button onClick={() => choose("no")}>Bez analityki</button>
           <button onClick={() => choose("yes")}>Zgadzam się</button>

@@ -1,5 +1,5 @@
 ---
-import { published, rows, pagePath, type RecordData } from "../lib/content";
+import { published, rows, type RecordData } from "../lib/content";
 import { pageArticles } from "../lib/page-news.mjs";
 import { ArticleCard } from "./ui";
 const { page } = Astro.props;
@@ -12,8 +12,11 @@ const articles: RecordData[] = pageArticles(page, published());
     <h2>Aktualności i artykuły</h2>
     {!page.noindex && (
       <p>
-        <a class="text-link" href={pagePath(page) + "feed.xml"}>
-          Obserwuj ten temat przez RSS →
+        <a
+          class="text-link"
+          href={page.section === "sosnowiec" ? "/sosnowiec/feed.xml" : "/feed.xml"}
+        >
+          Obserwuj publikacje przez RSS →
         </a>
       </p>
     )}
