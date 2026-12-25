@@ -71,7 +71,7 @@ export function FirstStep() {
               </p>
               <a href="/kategorie/rodzina-i-dzieci/">Rodzina i bliscy ↗</a>
               <a href="/zdrowie-psychiczne/">O zdrowiu psychicznym ↗</a>
-              <a href="/moja-kartka">Przygotuj pytania ↗</a>
+              <a href="/moja-kartka/">Przygotuj pytania ↗</a>
             </>
           )}
           {selected === "miasto" && (

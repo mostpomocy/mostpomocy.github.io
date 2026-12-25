@@ -7,32 +7,52 @@ const {
   category = "",
   tag = "",
   local = false,
+  allScopes = false,
 } = Astro.props;
-const categories = rows(local ? "local_categories" : "categories");
-const allPosts = local
+const categories = allScopes
+  ? [...rows("categories"), ...rows("local_categories")]
+  : rows(local ? "local_categories" : "categories");
+const localCategoryIds = new Set(rows("local_categories").map((item) => item.id));
+const allPosts = allScopes
+  ? published()
+  : local
   ? published().filter((p) => p.scope === "sosnowiec")
   : published().filter((p) => p.scope !== "sosnowiec");
 const posts = selectedPosts ?? allPosts;
-const base = local ? "/sosnowiec/blog/" : "/blog/";
+const base = allScopes ? "/artykuly/" : local ? "/sosnowiec/blog/" : "/blog/";
 const categoryBase = local ? "/sosnowiec/kategorie/" : "/kategorie/";
 const tags = rows("tags").filter((t) =>
   allPosts.some((p) => p.tags?.includes(t.id)),
 );
 ---
 
-<section class="blog-explorer" data-explorer data-local={String(local)}>
+<section
+  class="blog-explorer"
+  data-explorer
+  data-local={String(local)}
+  data-all-scopes={String(allScopes)}
+>
   <nav class="category-chips" aria-label="Kategorie bloga">
     <a href={base}>Wszystkie tematy</a>
     {categories.map((c) => (
       <a
         class={category === c.id ? "active" : ""}
-        href={categoryBase + c.slug + "/"}
+        href={
+          allScopes && localCategoryIds.has(c.id)
+            ? "/sosnowiec/kategorie/" + c.slug + "/"
+            : categoryBase + c.slug + "/"
+        }
       >
         {c.name}
         <span>
           {
             allPosts.filter(
-              (p) => (local ? p.local_category_id : p.category_id) === c.id,
+              (p) =>
+                (local
+                  ? p.local_category_id
+                  : allScopes && p.scope === "sosnowiec"
+                    ? p.local_category_id
+                    : p.category_id) === c.id,
             ).length
           }
         </span>
@@ -121,6 +141,7 @@ const tags = rows("tags").filter((t) =>
   )) {
     const form = section.querySelector<HTMLFormElement>("form")!;
     const grid = section.querySelector<HTMLElement>("[data-cards]")!;
+    const allScopes = section.dataset.allScopes === "true";
     const cards = Array.from(grid.querySelectorAll<HTMLElement>("[data-post]"));
     const params = new URLSearchParams(location.search);
     const category = form.elements.namedItem("kategoria") as HTMLSelectElement;
@@ -151,7 +172,9 @@ const tags = rows("tags").filter((t) =>
           (!category.value ||
             (section.dataset.local === "true"
               ? card.dataset.localCategory
-              : card.dataset.category) === category.value) &&
+              : card.dataset.category) === category.value ||
+            (allScopes &&
+              card.dataset.localCategory === category.value)) &&
           (!tag.value ||
             JSON.parse(card.dataset.tags || "[]").includes(tag.value)) &&
           (!text || card.dataset.search?.includes(text)) &&

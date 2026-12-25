@@ -19,7 +19,7 @@ export function Header({
         <div className="container">
           <span>Wiedza o pomocy. Bliżej człowieka.</span>
           <div className="topline-actions">
-            <a href="/sosnowiec">● Lokalnie: Sosnowiec</a>
+            <a href="/sosnowiec/">● Lokalnie: Sosnowiec</a>
             <Accessibility />
           </div>
         </div>
@@ -45,11 +45,11 @@ export function Header({
           </span>
         </a>
         <nav aria-label="Menu główne">
-          <a href="/blog" aria-label="Artykuły i poradniki ogólnopolskie">
+          <a href="/artykuly/" aria-label="Artykuły i poradniki ogólnopolskie">
             Poradniki
           </a>
           <a href="/sosnowiec/">Sosnowiec</a>
-          <a href="/od-czego-zaczac">Pierwszy krok</a>
+          <a href="/od-czego-zaczac/">Pierwszy krok</a>
           {navigation.map((p) => (
             <a key={p.slug} href={p.url || "/" + p.slug + "/"}>
               {p.menu_label || p.title}
@@ -83,17 +83,17 @@ export function Footer({ note }: { note?: string }) {
         <div>
           <strong>Odkrywaj</strong>
           <a href="/sosnowiec-bez-stygmy/">Sosnowiec bez stygmy</a>
-          <a href="/blog">Artykuły dla całej Polski</a>
+          <a href="/artykuly/">Artykuły dla całej Polski</a>
           <a href="/sosnowiec/">Sosnowiec</a>
-          <a href="/o-projekcie">O projekcie i kontakt</a>
+          <a href="/o-projekcie/">O projekcie i kontakt</a>
         </div>
         <div>
           <strong>Warto wiedzieć</strong>
           <a href="/regulamin/">Regulamin serwisu</a>
           <a href="/polityka-prywatnosci/">Prywatność i pliki cookie</a>
           <a href="/dostepnosc/">Dostępność strony</a>
-          <a href="/od-czego-zaczac">Od czego zacząć?</a>
-          <a href="/moja-kartka">Kartka przed rozmową</a>
+          <a href="/od-czego-zaczac/">Od czego zacząć?</a>
+          <a href="/moja-kartka/">Kartka przed rozmową</a>
           <a href="/wydarzenia/">Wydarzenia</a>
           <a href="/galeria/">Galerie</a>
           <a href="/do-pobrania/">Pliki do pobrania</a>
@@ -101,7 +101,7 @@ export function Footer({ note }: { note?: string }) {
           <a href="/mapa-strony/">Mapa strony</a>
           <a href="/obserwuj/">Subskrybuj przez RSS</a>
           <a href="/narzedzia/">Przydatne narzędzia</a>
-          <a href="/admin">Panel redakcyjny ↗</a>
+          <a href="/admin/">Panel redakcyjny ↗</a>
         </div>
       </div>
       <div className="container footer-bottom">
@@ -197,7 +197,7 @@ export function ArticleCard({
     >
       <a
         className="card-cover"
-        href={"/artykuly/" + post.slug}
+        href={"/artykuly/" + post.slug + "/"}
         tabIndex={-1}
         aria-hidden="true"
         data-topic={topic}
@@ -224,7 +224,7 @@ export function ArticleCard({
         <span>{readingTime(post.body)} min czytania</span>
       </div>
       <h3>
-        <a href={"/artykuly/" + post.slug}>{post.title}</a>
+        <a href={"/artykuly/" + post.slug + "/"}>{post.title}</a>
       </h3>
       <p>{post.excerpt}</p>
       {isLocal && (
@@ -235,7 +235,7 @@ export function ArticleCard({
       <div className="card-bottom">
         <span>{date(post.published_at || post.updated_at)}</span>
         <a
-          href={"/artykuly/" + post.slug}
+          href={"/artykuly/" + post.slug + "/"}
           aria-label={"Przeczytaj: " + post.title}
         >
           <svg

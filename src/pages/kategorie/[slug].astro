@@ -17,7 +17,8 @@ const posts = published().filter(
 <Base
   title={category.name}
   description={category.description}
-  noindex={!posts.length}
+  noindex
+  topicFeed={`/kategorie/${category.slug}/feed.xml`}
 >
   <main id="main" tabindex="-1" class="container inner-page blog-page">
     <div class="breadcrumbs">

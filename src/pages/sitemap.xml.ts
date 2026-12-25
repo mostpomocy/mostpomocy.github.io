@@ -21,15 +21,14 @@ export function GET() {
     return [...new Set(urls.filter(Boolean).map(u => siteURL(u)))].slice(0, 1000)
       .map(u => `\n    <image:image><image:loc>${xml(u)}</image:loc></image:image>`).join('');
   }
+  const urlEntries = entries
+    .map(
+      (p) =>
+        `  <url><loc>${xml(siteURL(p.path))}</loc>${p.updated ? `<lastmod>${new Date(p.updated).toISOString()}</lastmod>` : ""}${images(p.path)}</url>`,
+    )
+    .join("\n");
   return new Response(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-      entries
-        .map(
-          (p) =>
-            `  <url>\n    <loc>${xml(siteURL(p.path))}</loc>${p.updated ? `\n    <lastmod>${new Date(p.updated).toISOString()}</lastmod>` : ""}${images(p.path)}\n  </url>`,
-        )
-        .join("\n") +
-      "\n</urlset>\n",
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urlEntries}\n</urlset>\n`,
     { headers: { "Content-Type": "application/xml; charset=utf-8" } },
   );
 }

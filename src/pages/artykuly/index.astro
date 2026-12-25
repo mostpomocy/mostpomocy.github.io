@@ -1,0 +1,16 @@
+---
+import Base from "../../layouts/Base.astro";
+import ArticleList from "../../components/ArticleList.astro";
+---
+
+<Base
+  title="Artykuły i poradniki"
+  description="Wszystkie artykuły i poradniki MostPomocy — aktualizowane po publikacji nowych treści."
+  topicFeed="/artykuly/feed.xml"
+>
+  <main id="main" tabindex="-1" class="container inner-page blog-page">
+    <span class="eyebrow">WIEDZA O POMOCY</span>
+    <h1>Artykuły i poradniki</h1>
+    <ArticleList allScopes heading="Wszystkie artykuły" />
+  </main>
+</Base>

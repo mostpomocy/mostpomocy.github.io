@@ -11,6 +11,8 @@ export function GET() {
       feed: siteURL("/sosnowiec/feed.xml"),
       items: feedEntries("sosnowiec"),
     }),
-    { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } },
+    {
+      headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
+    },
   );
 }
