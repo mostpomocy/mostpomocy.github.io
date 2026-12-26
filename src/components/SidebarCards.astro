@@ -1,0 +1,60 @@
+---
+interface Card {
+  title: string;
+  href: string;
+  meta?: string;
+}
+interface Props {
+  latest?: Card[];
+  categories?: Card[];
+  surveyHref?: string;
+  helpPhone?: string;
+}
+const {
+  latest = [],
+  categories = [],
+  surveyHref = "/l/ankieta",
+  helpPhone = "116 123",
+} = Astro.props;
+---
+
+<aside class="sidebar" aria-label="Dodatkowe informacje">
+  {latest.length > 0 && (
+    <section class="card">
+      <h2 class="card__title">Najnowsze</h2>
+      <ul class="card__list">
+        {latest.map((a) => (
+          <li>
+            <a href={a.href}>{a.title}</a>
+            {a.meta && <span class="card__meta">{a.meta}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {categories.length > 0 && (
+    <section class="card">
+      <h2 class="card__title">Tematy</h2>
+      <ul class="card__tags">
+        {categories.map((c) => (
+          <li><a href={c.href}>{c.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="card card--accent">
+    <h2 class="card__title">Ankieta</h2>
+    <p class="card__text">Powiedz nam, czego szukasz. Zajmie to minutę.</p>
+    <a class="card__button" href={surveyHref}>Wypełnij ankietę</a>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Potrzebujesz pomocy?</h2>
+    <p class="card__text">
+      Telefon zaufania dla osób w kryzysie: <strong>{helpPhone}</strong> — całodobowo, bezpłatnie.
+    </p>
+  </section>
+</aside>
+```
