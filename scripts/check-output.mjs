@@ -373,7 +373,9 @@ for (const post of all.posts.filter((p) => visible(p))) {
   if (post.tiles.length) assert.match(html, /class="content-tile"/);
   if (post.top_images.length) {
     const topImagesPosition = html.indexOf('class="article-top-images"');
-    const bodyPosition = html.indexOf('<article class="prose">');
+    const bodyPosition = html.indexOf('<article class="art-body">') >= 0
+      ? html.indexOf('<article class="art-body">')
+      : html.indexOf('<article class="prose">');
     const topImagesSection = html.match(
       /<section class="article-top-images"[^>]*>([\s\S]*?)<\/section>/,
     );
