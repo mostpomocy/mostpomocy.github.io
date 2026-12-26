@@ -1,4 +1,3 @@
-```css
 /* article.css — układ artykułu. Używa palety z site.css, nie nadpisuje jej. */
 
 .art-shell {
@@ -71,6 +70,16 @@
   border: 0;
   border-top: 1px solid var(--line, #dbded4);
   margin: 2.5rem 0;
+}
+
+.art-shell > .reading-aside {
+  grid-area: auto;
+  position: sticky;
+  top: 1.5rem;
+}
+
+.art-shell > .reading-aside > .art-sidebar {
+  position: static;
 }
 
 /* --- kolumna boczna --- */
@@ -175,5 +184,5 @@
   }
   .art-sidebar { position: static; }
   .art-body { font-size: 1rem; }
+  .art-shell > .reading-aside { position: static; }
 }
-```
