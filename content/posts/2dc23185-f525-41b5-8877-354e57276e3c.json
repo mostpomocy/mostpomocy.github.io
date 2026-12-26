@@ -42,6 +42,9 @@
       "answer": "Podstawą materiału są oficjalne dokumenty uzyskane w trybie dostępu do informacji publicznej z Ministerstwa Nauki i Szkolnictwa Wyższego — odpowiedź z 22 grudnia 2026 r. (znak BM-WKN.0181.469.2026.ANL) oraz pełna treść decyzji nr 12-D/2026 z 3 grudnia 2026 r. — zestawione z komunikatami MNiSW, UŚ i danymi przekazanymi przez Samorząd Studencki. Jednocześnie do Rektora UŚ został skierowany wniosek o informację publiczną dotyczący pięciu nierozstrzygniętych kwestii (uczelnia ma 14 dni na odpowiedź — po jej otrzymaniu artykuł zostanie zaktualizowany)."
     }
   ],
+  "related_page_ids": [
+    "a87e028b-64a3-4ed9-a7a7-e76b5e172615"
+  ],
   "tiles": [
     {
       "title": "Jak cięcia na UŚ wyglądają z Twojej perspektywy?",
@@ -77,6 +80,5 @@
   "seo_title": "Kryzys stypendialny na UŚ 2026 – analiza Igora Pabiańczyka",
   "seo_description": "Analiza Igora Pabiańczyka na podstawie decyzji MNiSW nr 12-D/2026: przyczyny cięć stypendiów na UŚ, 1,96 mln zł różnicy, stawki vs GUS i ankieta w USOS.",
   "noindex": false,
-  "related_page_ids": [],
   "related_place_ids": []
 }
