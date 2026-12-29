@@ -35,6 +35,15 @@ type GoogleWindow = Window & {
   };
 };
 
+type SearchMetric = {
+  label: string;
+  value: number;
+  previous: number;
+  suffix?: string;
+  differenceSuffix?: string;
+  digits?: number;
+};
+
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "nieznany błąd";
 }
@@ -140,7 +149,6 @@ export default function GoogleReports({
     [searchMessage, setSearchMessage] = useState("");
 
   useEffect(() => {
-    if (!client.endsWith(".apps.googleusercontent.com")) return;
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
@@ -149,7 +157,7 @@ export default function GoogleReports({
       setMessage("Nie udało się wczytać logowania Google. Sprawdź połączenie.");
     document.head.appendChild(script);
     return () => script.remove();
-  }, [client]);
+  }, []);
 
   async function load(token: string) {
     setBusy(true);
@@ -373,7 +381,7 @@ export default function GoogleReports({
   function connect() {
     if (
       !/^\d+$/.test(property) ||
-      !client.endsWith(".apps.googleusercontent.com")
+      !client.trim().endsWith(".apps.googleusercontent.com")
     ) {
       setMessage(
         "Wpisz poprawny numer usługi GA4 oraz publiczny OAuth Client ID aplikacji internetowej.",
@@ -386,7 +394,7 @@ export default function GoogleReports({
       return;
     }
     const tokenClient = oauth.initTokenClient({
-      client_id: client,
+      client_id: client.trim(),
       scope:
         "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly",
       callback: (response) =>
@@ -409,6 +417,35 @@ export default function GoogleReports({
     tokenClient.requestAccessToken();
   }
 
+  const searchMetrics: SearchMetric[] = searchSummaryNow
+    ? [
+        {
+          label: "Kliknięcia",
+          value: searchSummaryNow.clicks,
+          previous: searchSummaryPrevious?.clicks ?? 0,
+        },
+        {
+          label: "Wyświetlenia",
+          value: searchSummaryNow.impressions,
+          previous: searchSummaryPrevious?.impressions ?? 0,
+        },
+        {
+          label: "CTR",
+          value: searchSummaryNow.ctr * 100,
+          previous: (searchSummaryPrevious?.ctr ?? 0) * 100,
+          suffix: "%",
+          differenceSuffix: " p.p.",
+          digits: 2,
+        },
+        {
+          label: "Śr. pozycja",
+          value: searchSummaryNow.position,
+          previous: searchSummaryPrevious?.position ?? 0,
+          digits: 1,
+        },
+      ]
+    : [];
+
   return (
     <section className="follow-box" aria-labelledby="google-reports-heading">
       <h2 id="google-reports-heading">Twoje raporty Google</h2>
@@ -430,11 +467,9 @@ export default function GoogleReports({
           Publiczny Google OAuth Client ID
           <input
             value={client}
-            onChange={(event) => {
-              setReady(false);
-              setClient(event.target.value);
-            }}
+            onChange={(event) => setClient(event.target.value)}
             autoComplete="off"
+            disabled={busy}
           />
         </label>
         <label>
@@ -443,35 +478,39 @@ export default function GoogleReports({
             value={property}
             onChange={(event) => setProperty(event.target.value)}
             inputMode="numeric"
+            disabled={busy}
           />
         </label>
       </details>
       <button
         className="button dark"
         onClick={connect}
-        disabled={!ready || !property || busy}
+        disabled={!ready || busy}
       >
         {busy ? "Pobieram raporty…" : "Zaloguj w Google i pobierz raporty"}
       </button>
       <p role="status">{message}</p>
+      <p role="status">{gaMessage}</p>
+      <p role="status">{searchMessage}</p>
       <p>
+        <a href="/" target="_blank" rel="noopener noreferrer">
+          Otwórz stronę do testu pomiaru ↗
+        </a>
+        {" · "}
         <a
-          href="https://analytics.google.com/analytics/web/#/a389862968p531159356/realtime/overview"
+          href={
+            /^\d+$/.test(property)
+              ? "https://analytics.google.com/analytics/web/#/p" +
+                property +
+                "/realtime/overview"
+              : "https://analytics.google.com/"
+          }
           target="_blank"
           rel="noopener noreferrer"
         >
-          Pomiar na żywo ↗
-        </a>{" "}
-        ·{" "}
-        <a
-          href="https://analytics.google.com/analytics/web/#/analysis/a389862968p531159356/edit/UXaAE-XkSHOqHHa0lUNxUA"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Raport linków i QR ↗
+          Pomiar na żywo w GA4 ↗
         </a>
       </p>
-      {gaMessage && <p role="status">{gaMessage}</p>}
       {campaignMessage && <p role="status">{campaignMessage}</p>}
       {campaigns.length > 0 && (
         <div className="report-table-wrap">
@@ -546,38 +585,12 @@ export default function GoogleReports({
           </table>
         </div>
       )}
-      {searchMessage && <p role="status">{searchMessage}</p>}
       {searchSummaryNow && (
         <div>
           <h3>Search Console · 28 dni do 3 dni temu</h3>
           {searchSummaryPrevious ? (
             <div className="dashboard-stats">
-              {[
-                {
-                  label: "Kliknięcia",
-                  value: searchSummaryNow.clicks,
-                  previous: searchSummaryPrevious.clicks,
-                },
-                {
-                  label: "Wyświetlenia",
-                  value: searchSummaryNow.impressions,
-                  previous: searchSummaryPrevious.impressions,
-                },
-                {
-                  label: "CTR",
-                  value: searchSummaryNow.ctr * 100,
-                  previous: searchSummaryPrevious.ctr * 100,
-                  suffix: "%",
-                  differenceSuffix: " p.p.",
-                  digits: 2,
-                },
-                {
-                  label: "Śr. pozycja",
-                  value: searchSummaryNow.position,
-                  previous: searchSummaryPrevious.position,
-                  digits: 1,
-                },
-              ].map((metric) => (
+              {searchMetrics.map((metric) => (
                 <div className="dashboard-stat" key={metric.label}>
                   <strong>
                     {metric.value.toLocaleString("pl-PL", {
