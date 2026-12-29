@@ -19,7 +19,7 @@ export function Header({
         <div className="container">
           <span>Wiedza o pomocy. Bliżej człowieka.</span>
           <div className="topline-actions">
-            <a href="/sosnowiec">● Lokalnie: Sosnowiec</a>
+            <a href="/sosnowiec/">● Lokalnie: Sosnowiec</a>
             <Accessibility />
           </div>
         </div>
@@ -45,9 +45,11 @@ export function Header({
           </span>
         </a>
         <nav aria-label="Menu główne">
-          <a href="/blog">Blog</a>
+          <a href="/artykuly/" aria-label="Artykuły i poradniki ogólnopolskie">
+            Poradniki
+          </a>
           <a href="/sosnowiec/">Sosnowiec</a>
-          <a href="/od-czego-zaczac">Pierwszy krok</a>
+          <a href="/od-czego-zaczac/">Pierwszy krok</a>
           {navigation.map((p) => (
             <a key={p.slug} href={p.url || "/" + p.slug + "/"}>
               {p.menu_label || p.title}
@@ -81,25 +83,25 @@ export function Footer({ note }: { note?: string }) {
         <div>
           <strong>Odkrywaj</strong>
           <a href="/sosnowiec-bez-stygmy/">Sosnowiec bez stygmy</a>
-          <a href="/blog">Artykuły i poradniki</a>
+          <a href="/artykuly/">Artykuły dla całej Polski</a>
           <a href="/sosnowiec/">Sosnowiec</a>
-          <a href="/o-projekcie">O projekcie i kontakt</a>
+          <a href="/o-projekcie/">O projekcie i kontakt</a>
         </div>
         <div>
           <strong>Warto wiedzieć</strong>
+          <a href="/regulamin/">Regulamin serwisu</a>
           <a href="/polityka-prywatnosci/">Prywatność i pliki cookie</a>
           <a href="/dostepnosc/">Dostępność strony</a>
-          <a href="/od-czego-zaczac">Od czego zacząć?</a>
-          <a href="/moja-kartka">Kartka przed rozmową</a>
-          <a href="/aplikacja/">Aplikacja MostPomocy</a>
+          <a href="/od-czego-zaczac/">Od czego zacząć?</a>
+          <a href="/moja-kartka/">Kartka przed rozmową</a>
           <a href="/wydarzenia/">Wydarzenia</a>
           <a href="/galeria/">Galerie</a>
           <a href="/do-pobrania/">Pliki do pobrania</a>
           <a href="/feed.xml">Kanał RSS</a>
           <a href="/mapa-strony/">Mapa strony</a>
-          <a href="/obserwuj/">Aplikacja i RSS</a>
+          <a href="/obserwuj/">Subskrybuj przez RSS</a>
           <a href="/narzedzia/">Przydatne narzędzia</a>
-          <a href="/admin">Panel redakcyjny ↗</a>
+          <a href="/admin/">Panel redakcyjny ↗</a>
         </div>
       </div>
       <div className="container footer-bottom">
@@ -111,8 +113,6 @@ export function Footer({ note }: { note?: string }) {
     </footer>
   );
 }
-export const categoryName = (categories: RecordData[], id: string) =>
-  categories.find((c) => c.id === id)?.name || "Poradnik";
 export const date = (value: string) =>
   new Intl.DateTimeFormat("pl-PL", {
     day: "numeric",
@@ -168,8 +168,15 @@ export function ArticleCard({
   post: RecordData;
   categories: RecordData[];
 }) {
+  const isLocal = post.scope === "sosnowiec";
+  const categoryId = isLocal ? post.local_category_id : post.category_id;
+  const category = categories.find((c) => c.id === categoryId);
+  const categoryLabel = category?.name || "Poradniki";
+  const categoryUrl = category
+    ? (isLocal ? "/sosnowiec/kategorie/" : "/kategorie/") + category.slug + "/"
+    : isLocal ? "/sosnowiec/blog/" : "/blog/";
   const topic =
-    categories.find((c) => c.id === post.category_id)?.slug || "poradniki";
+    category?.slug || "poradniki";
   return (
     <article
       className="article-card"
@@ -190,7 +197,7 @@ export function ArticleCard({
     >
       <a
         className="card-cover"
-        href={"/artykuly/" + post.slug}
+        href={"/artykuly/" + post.slug + "/"}
         tabIndex={-1}
         aria-hidden="true"
         data-topic={topic}
@@ -201,7 +208,7 @@ export function ArticleCard({
         ) : (
           <>
             <span className="cover-word">
-              {categoryName(categories, post.category_id)}
+              {categoryLabel}
             </span>
             <TopicMark topic={topic} />
             <span className="cover-brand">MOSTPOMOCY / CZYTELNIA</span>
@@ -210,22 +217,17 @@ export function ArticleCard({
       </a>
       <div className="card-meta">
         <a
-          href={
-            "/kategorie/" +
-            (categories.find((c) => c.id === post.category_id)?.slug ||
-              post.category_id) +
-            "/"
-          }
+          href={categoryUrl}
         >
-          {categoryName(categories, post.category_id)}
+          {categoryLabel}
         </a>
         <span>{readingTime(post.body)} min czytania</span>
       </div>
       <h3>
-        <a href={"/artykuly/" + post.slug}>{post.title}</a>
+        <a href={"/artykuly/" + post.slug + "/"}>{post.title}</a>
       </h3>
       <p>{post.excerpt}</p>
-      {post.scope === "sosnowiec" && (
+      {isLocal && (
         <a className="local-badge" href="/sosnowiec/blog/">
           Z Sosnowca ↗
         </a>
@@ -233,7 +235,7 @@ export function ArticleCard({
       <div className="card-bottom">
         <span>{date(post.published_at || post.updated_at)}</span>
         <a
-          href={"/artykuly/" + post.slug}
+          href={"/artykuly/" + post.slug + "/"}
           aria-label={"Przeczytaj: " + post.title}
         >
           <svg

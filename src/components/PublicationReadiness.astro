@@ -1,0 +1,44 @@
+---
+import { publicationReadiness } from "../lib/dashboard.mjs";
+
+const { posts, pages, cms } = Astro.props;
+const items = publicationReadiness({ posts, pages });
+---
+
+<section
+  class="info-box dashboard-readiness"
+  aria-labelledby="readiness-heading"
+>
+  <h2 id="readiness-heading">Gotowość publikacji</h2>
+  <p>
+    Szybki przegląd szkiców i treści wymagających uzupełnienia. To podpowiedzi
+    redakcyjne; ostateczną walidację wykonuje publikacja.
+  </p>
+  {items.length ? (
+    <>
+      <p>
+        <strong>{items.length}</strong> pozycji do sprawdzenia.
+      </p>
+      <ul class="readiness-list">
+        {items.map((item) => (
+          <li>
+            <strong>{item.title}</strong>
+            <span class="readiness-kind">{item.resourceLabel}</span>
+            <ul>
+              {item.issues.map((issue) => (
+                <li>{issue}</li>
+              ))}
+            </ul>
+            <a href={`${cms}/collection/${item.resource}`}>
+              Otwórz kolekcję {item.resourceLabel.toLowerCase()} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p role="status">
+      Nie znaleziono szkiców ani braków w sprawdzanych polach.
+    </p>
+  )}
+</section>

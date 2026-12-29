@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { clean, resources, visible } from "../src/lib/schema.mjs";
+import {
+  canonicalMatches,
+  clean,
+  indexable,
+  resources,
+  visible,
+} from "../src/lib/schema.mjs";
 import { validate } from "../scripts/validate.mjs";
 import YAML from "yaml";
 import { z } from "zod";
@@ -26,6 +32,27 @@ test("publikacja uwzględnia szkice, kosz i przyszły termin", () => {
   );
   assert.equal(visible({ ...post, status: "scheduled" }, now), true);
   assert.equal(visible(post, now), true);
+});
+test("wyszukiwarka i kanały odkrywania obejmują tylko publiczne, indeksowalne treści", () => {
+  const now = Date.parse("2026-02-01");
+  assert.equal(indexable(post, now), true);
+  assert.equal(indexable({ ...post, noindex: true }, now), false);
+  assert.equal(indexable({ ...post, status: "draft" }, now), false);
+  assert.equal(
+    indexable(
+      { ...post, status: "scheduled", published_at: "2027-01-01" },
+      now,
+    ),
+    false,
+  );
+  assert.equal(canonicalMatches(post, "https://mostpomocy.pl/publikacja/"), true);
+  assert.equal(
+    canonicalMatches(
+      { ...post, canonical_url: "https://example.org/oryginal/" },
+      "https://mostpomocy.pl/publikacja/",
+    ),
+    false,
+  );
 });
 
 test("istniejące treści przechodzą walidację identyfikatora Pages CMS", () => {
@@ -50,6 +77,59 @@ test("treść usuwa skrypty, obsługę zdarzeń i niebezpieczne adresy", () => {
   });
   assert.doesNotMatch(p.body, /script|onclick|onerror/);
   assert.match(p.body, /alt="Opis"/);
+});
+test("galeria artykułu akceptuje zdjęcia i odrzuca puste lub nadmiarowe wpisy", () => {
+  assert.deepEqual(clean("posts", post).images, []);
+  assert.deepEqual(clean("posts", post).gallery_ids, []);
+  assert.deepEqual(clean("posts", post).top_images, []);
+  const topImages = [{ src: "/uploads/twarz.jpg", alt: "Osoba na zdjęciu" }];
+  assert.deepEqual(
+    clean("posts", { ...post, top_images: topImages }).top_images,
+    topImages,
+  );
+  assert.throws(() =>
+    clean("posts", {
+      ...post,
+      top_images: Array.from({ length: 4 }, () => topImages[0]),
+    }),
+  );
+  const images = [
+    {
+      src: "/uploads/files/III gala Pieczy Zastępczej w Sosnowcu/20c41f99552f60a8c6cbd0de.jpg",
+      alt: "Opis",
+      caption: "Podpis",
+    },
+  ];
+  assert.deepEqual(clean("posts", { ...post, images }).images, images);
+  assert.throws(() =>
+    clean("posts", { ...post, images: [{ src: "", alt: "", caption: "" }] }),
+  );
+  assert.throws(() =>
+    clean("posts", {
+      ...post,
+      images: Array.from({ length: 21 }, () => images[0]),
+    }),
+  );
+});
+test("galerie mają jawny zasięg i listę powiązanych artykułów", () => {
+  const album = clean("galleries", {
+    id: "galeria-test",
+    title: "Galeria testowa",
+    slug: "galeria-test",
+    images: [
+      {
+        src: "/uploads/files/III gala Pieczy Zastępczej w Sosnowcu/20c41f99552f60a8c6cbd0de.jpg",
+        alt: "Opis zdjęcia z galerii",
+      },
+    ],
+  });
+  assert.equal(album.scope, "general");
+  assert.deepEqual(album.related_post_ids, []);
+  assert.match(album.images[0].src, /Zastępczej w Sosnowcu/);
+  assert.equal(
+    clean("galleries", { ...album, scope: "sosnowiec" }).scope,
+    "sosnowiec",
+  );
 });
 test("podstrona nie może zająć adresu bloga lub panelu", () => {
   for (const slug of ["admin", "blog", "sosnowiec", "dostepnosc"])
@@ -115,6 +195,12 @@ test("Pages CMS ma kolekcje podstron i tagów oraz poprawne wartości wyboru", (
       .find((c) => c.name === "posts")
       .fields.find((f) => f.name === "tags").options.multiple,
     true,
+  );
+  assert.equal(
+    cms.content
+      .find((c) => c.name === "posts")
+      .fields.find((f) => f.name === "top_images").type,
+    "object",
   );
 });
 

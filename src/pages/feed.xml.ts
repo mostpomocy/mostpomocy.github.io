@@ -10,6 +10,8 @@ export function GET() {
       feed: siteURL("/feed.xml"),
       items: feedEntries(),
     }),
-    { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } },
+    {
+      headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
+    },
   );
 }

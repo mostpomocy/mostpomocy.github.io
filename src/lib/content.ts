@@ -1,5 +1,11 @@
 import { clean, visible } from "./schema.mjs";
 export type RecordData = Record<string, any> & { id: string };
+export type GalleryImage = {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+};
 const documents = import.meta.glob<Record<string, unknown>>(
   "/content/**/*.json",
   { eager: true, import: "default" },
@@ -50,4 +56,6 @@ export const pagePath = (page: RecordData) =>
   `/${page.section === "sosnowiec" ? "sosnowiec/" : ""}${page.slug}/`;
 
 export const placePath = (place: RecordData) => `/sosnowiec/instytucje/${place.slug || place.id}/`;
+export const galleryPath = (gallery: RecordData) =>
+  `/${gallery.scope === "sosnowiec" ? "sosnowiec/" : ""}galeria/${gallery.slug}/`;
 export const postAuthor = (post: RecordData) => rows('authors').find(a => a.id === post.author_id);

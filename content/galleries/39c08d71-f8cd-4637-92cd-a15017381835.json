@@ -1,0 +1,36 @@
+{
+  "id": "39c08d71-f8cd-4637-92cd-a15017381835",
+  "title": "Kryzys stypendialny na Uniwersytecie Śląskim: co naprawdę wydarzyło się z pieniędzmi studentów?",
+  "slug": "stypendia-us-2026-analiza-decyzji-mnisw",
+  "scope": "general",
+  "excerpt": "Liczby kryzysu stypendialnego na Uniwersytecie Śląskim w 2026 roku. Trzy wykresy opracowane na podstawie decyzji MNiSW nr 12-D/2026 oraz odpowiedzi ministerstwa z 22 grudnia 2026 r. pokazują skalę cięć stawek względem średnich krajowych GUS, rozbieżności w budżecie funduszu stypendialnego UŚ oraz miejsce uczelni na tle innych szkół wyższych w Polsce i na Śląsku.",
+  "images": [
+    {
+      "src": "/uploads/files/kryzysstypendialny/ee733756ba386d513bea0700.png",
+      "alt": "Wykres porównujący średnie stawki stypendium socjalnego, rektora, dla osób niepełnosprawnych i zapomóg na UŚ w 2026 r. ze średnimi krajowymi GUS",
+      "caption": "Czteroczęściowy wykres porównuje wypłaty na UŚ w okresie styczeń–wrzesień 2026 r. ze stawkami zaplanowanymi na październik–grudzień oraz średnimi GUS za 2025 r. Pokazuje zjazd poniżej średnich krajowych we wszystkich kategoriach — w tym spadek stypendium socjalnego z ok. 2 059 zł do ok. 800 zł (poniżej połowy średniej GUS wynoszącej 1 843 zł) oraz zapomóg z ok. 1 420 zł do ok. 252 zł.",
+      "credit": "Igor Pabiańczyk"
+    },
+    {
+      "src": "/uploads/files/kryzysstypendialny/e2c1c7c2925b2c93f0c8d199.png",
+      "alt": "Wykres zestawiający pulę środków UŚ na 2026 r. (26,02 mln zł) z planem wydatków uczelni (24,07 mln zł) oraz wyliczeniem MNiSW (27,09 mln zł)",
+      "caption": "Wykres słupkowy zestawia łączną pulę UŚ na 2026 r. (26,02 mln zł, w tym 22,30 mln zł dotacji bazowej i 3,38 mln zł z 2025 r.) z łącznymi wydatkami zaplanowanymi przez uczelnię (24,07 mln zł — o 1,96 mln zł mniej niż dostępna pula) oraz z wyliczeniem MNiSW opartym na stawkach GUS (27,09 mln zł, co wykazało lukę 1,07 mln zł).",
+      "credit": "Igor Pabiańczyk"
+    },
+    {
+      "src": "/uploads/files/kryzysstypendialny/236df8f2a32fee03453e8888.png",
+      "alt": "Wykres porównujący łączne dopłaty MNiSW w 2026 r. z urzędu i na wniosek dla UŚ oraz ośmiu wybranych uczelni w Polsce i na Śląsku",
+      "caption": "Zestawienie pokazuje łączne zwiększenia dotacji stypendialnej w 2026 r. z podziałem na dopłaty z urzędu (29.10 i 10.12) oraz dopłaty na indywidualny wniosek. Uniwersytet Śląski z kwotą 1,687 mln zł wyprzedza m.in. UMCS, UJ i UW, ale plasuje się za Politechniką Częstochowską (1,889 mln zł) oraz Wyższą Szkołą Nauk Pedagogicznych (2,137 mln zł).",
+      "credit": "Igor Pabiańczyk"
+    }
+  ],
+  "related_post_ids": [
+    "2dc23185-f525-41b5-8877-354e57276e3c"
+  ],
+  "status": "published",
+  "published_at": "2026-12-23T20:49:00.000Z",
+  "updated_at": "2026-12-23T20:49:00.000Z",
+  "seo_title": "Kryzys stypendialny na UŚ 2026 – analiza Igora Pabiańczyka",
+  "seo_description": "`Dokumenty MNiSW uzyskane przez Igora Pabiańczyka ujawniają kulisy kryzysu stypendialnego na UŚ: porównanie z GUS, spór o budżet i wyniki głosowania w USOS.`",
+  "noindex": false
+}

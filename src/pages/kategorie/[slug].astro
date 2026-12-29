@@ -9,13 +9,16 @@ export function getStaticPaths() {
   }));
 }
 const { category } = Astro.props;
-const posts = published().filter((p) => p.category_id === category.id);
+const posts = published().filter(
+  (p) => p.scope !== "sosnowiec" && p.category_id === category.id,
+);
 ---
 
 <Base
   title={category.name}
   description={category.description}
-  noindex={!posts.length}
+  noindex
+  topicFeed={`/kategorie/${category.slug}/feed.xml`}
 >
   <main id="main" tabindex="-1" class="container inner-page blog-page">
     <div class="breadcrumbs">

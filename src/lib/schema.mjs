@@ -80,7 +80,7 @@ const url = z
   .string()
   .refine(
     (v) =>
-      !v || /^https:\/\//.test(v) || /^\/uploads\/[a-zA-Z0-9._/-]+$/.test(v),
+      !v || /^https:\/\//.test(v) || /^\/uploads\/[\p{L}\p{N}._/ -]+$/u.test(v),
     "Wymagany adres HTTPS lub zdjęcie z biblioteki",
   );
 const base = {
@@ -159,10 +159,47 @@ const schemas = {
     cover_style: z.enum(["sage", "sand", "lilac", "rose"]).default("sage"),
     related_page_ids: z.array(text).default([]),
     related_place_ids: z.array(text).max(12).default([]),
+    gallery_ids: z.array(text).max(12).default([]),
     featured: z.boolean().default(false),
     toc: z.boolean().default(true),
     image: url.default(""),
     image_alt: text.max(300).default(""),
+    top_images: z
+      .array(
+        z.object({
+          src: url.refine((value) => Boolean(value), "Wybierz zdjęcie"),
+          alt: text.max(300).default(""),
+        }),
+      )
+      .max(3)
+      .default([]),
+    images: z
+      .array(
+        z.object({
+          src: url.refine((value) => Boolean(value), "Wybierz zdjęcie"),
+          alt: text.max(300).default(""),
+          caption: text.max(300).default(""),
+        }),
+      )
+      .max(20)
+      .default([]),
+    attachments: z
+      .array(
+        z.object({
+          title: text.min(2).max(200),
+          file: z
+            .string()
+            .refine(
+              (value) =>
+                /^https:\/\/[^"'\s]+\.pdf(?:\?[^"'\s]*)?$/i.test(value) ||
+                /^\/uploads\/files\/[a-zA-Z0-9._/-]+\.pdf$/i.test(value),
+              "Wybierz plik PDF",
+            ),
+          description: text.max(600).default(""),
+        }),
+      )
+      .max(10)
+      .default([]),
     sources: text.max(15000).default(""),
     ...seo,
     ...publication,
@@ -288,20 +325,22 @@ const schemas = {
     ...base,
     title: text.min(3).max(200),
     slug,
-    excerpt: text.max(600).default(""),
+    scope: z.enum(["general", "sosnowiec"]).default("general"),
+    excerpt: text.max(1200).default(""),
     images: z
       .array(
         z.object({
           src: text.regex(
-            /^\/uploads\/[a-zA-Z0-9._/-]+\.(png|jpg|jpeg|webp)$/i,
+            /^\/uploads\/[\p{L}\p{N}._/ -]+\.(png|jpg|jpeg|webp)$/iu,
           ),
           alt: text.min(3).max(300),
-          caption: text.max(500).default(""),
+          caption: text.max(800).default(""),
           credit: text.max(300).default(""),
         }),
       )
       .max(60)
       .default([]),
+    related_post_ids: z.array(text).default([]),
     ...seo,
     ...publication,
   }),
@@ -438,3 +477,7 @@ export function clean(resource, input) {
 export const visible = (item, now = Date.now()) =>
   ["published", "scheduled"].includes(item.status) &&
   (!item.published_at || Date.parse(item.published_at) <= now);
+export const indexable = (item, now = Date.now()) =>
+  visible(item, now) && item.noindex !== true;
+export const canonicalMatches = (item, url) =>
+  !item.canonical_url || item.canonical_url === url;

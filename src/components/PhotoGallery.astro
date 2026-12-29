@@ -1,0 +1,130 @@
+---
+import type { GalleryImage } from "../lib/content";
+
+interface Props {
+  images: GalleryImage[];
+  title?: string;
+}
+
+const { images, title = "Galeria zdjęć" } = Astro.props;
+---
+
+{images.length > 0 && (
+  <section class="photo-gallery" data-photo-gallery>
+    <h2>{title}</h2>
+    <div class="gallery-grid">
+      {images.map((image, index) => (
+        <figure>
+          <button
+            type="button"
+            data-photo-index={index}
+            data-photo-src={image.src}
+            data-photo-alt={image.alt}
+            data-photo-caption={[
+              image.caption,
+              image.credit && `Autor / źródło: ${image.credit}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            aria-label={`Pokaż zdjęcie ${index + 1} z ${images.length}`}
+          >
+            <img src={image.src} alt={image.alt} loading="lazy" />
+          </button>
+        </figure>
+      ))}
+    </div>
+    <dialog class="photo-gallery-viewer" data-photo-viewer>
+      <div class="photo-gallery-viewer__toolbar">
+        <button
+          type="button"
+          class="button"
+          data-photo-previous
+          aria-label="Poprzednie zdjęcie"
+        >
+          ←
+        </button>
+        <span data-photo-count aria-live="polite"></span>
+        <button
+          type="button"
+          class="button"
+          data-photo-next
+          aria-label="Następne zdjęcie"
+        >
+          →
+        </button>
+        <button
+          type="button"
+          class="button"
+          data-photo-close
+          aria-label="Zamknij podgląd"
+        >
+          Zamknij
+        </button>
+      </div>
+      <figure>
+        <img data-photo-viewer-image alt="" />
+        <figcaption data-photo-viewer-caption></figcaption>
+      </figure>
+    </dialog>
+  </section>
+)}
+
+<script>
+  document
+    .querySelectorAll<HTMLElement>("[data-photo-gallery]")
+    .forEach((gallery) => {
+      const thumbnails = Array.from(
+        gallery.querySelectorAll<HTMLButtonElement>("[data-photo-index]"),
+      );
+      const viewer =
+        gallery.querySelector<HTMLDialogElement>("[data-photo-viewer]");
+      const image = viewer?.querySelector<HTMLImageElement>(
+        "[data-photo-viewer-image]",
+      );
+      const caption = viewer?.querySelector<HTMLElement>(
+        "[data-photo-viewer-caption]",
+      );
+      const count = viewer?.querySelector<HTMLElement>("[data-photo-count]");
+      const previous = viewer?.querySelector<HTMLButtonElement>(
+        "[data-photo-previous]",
+      );
+      const next = viewer?.querySelector<HTMLButtonElement>("[data-photo-next]");
+      const close = viewer?.querySelector<HTMLButtonElement>("[data-photo-close]");
+      if (!viewer || !image || !caption || !count || !previous || !next || !close)
+        return;
+
+      let activeIndex = 0;
+      const show = (index: number) => {
+        activeIndex = (index + thumbnails.length) % thumbnails.length;
+        const photo = thumbnails[activeIndex];
+        image.src = photo.dataset.photoSrc || "";
+        image.alt = photo.dataset.photoAlt || "";
+        caption.textContent = photo.dataset.photoCaption || "";
+        count.textContent = `${activeIndex + 1} / ${thumbnails.length}`;
+        previous.disabled = thumbnails.length < 2;
+        next.disabled = thumbnails.length < 2;
+      };
+
+      thumbnails.forEach((thumbnail, index) => {
+        thumbnail.addEventListener("click", () => {
+          show(index);
+          viewer.showModal();
+        });
+      });
+      previous.addEventListener("click", () => show(activeIndex - 1));
+      next.addEventListener("click", () => show(activeIndex + 1));
+      close.addEventListener("click", () => viewer.close());
+      viewer.addEventListener("click", (event) => {
+        if (event.target === viewer) viewer.close();
+      });
+      viewer.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          show(activeIndex - 1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          show(activeIndex + 1);
+        }
+      });
+    });
+</script>

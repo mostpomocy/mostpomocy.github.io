@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import {
   Admin,
   Resource,
@@ -17,6 +17,10 @@ import {
   BooleanInput,
   ReferenceInput,
   ReferenceArrayInput,
+  AutocompleteArrayInput,
+  FormDataConsumer,
+  ArrayInput,
+  SimpleFormIterator,
   SelectArrayInput,
   ReferenceField,
   EditButton,
@@ -272,15 +276,15 @@ function PostList() {
           reference="categories"
           alwaysOn
         >
-          <SelectInput optionText="name" label="Kategoria" />
+          <SelectInput optionText="name" label="Temat główny" />
         </ReferenceInput>,
         <SelectInput
           key="scope"
           source="scope"
-          label="Publikacja"
+          label="Zasięg"
           choices={[
-            { id: "general", name: "Ogólna" },
-            { id: "sosnowiec", name: "O Sosnowcu" },
+            { id: "general", name: "Ogólnopolska" },
+            { id: "sosnowiec", name: "Lokalna — Sosnowiec" },
           ]}
           alwaysOn
         />,
@@ -300,7 +304,7 @@ function PostList() {
         <ReferenceField
           source="category_id"
           reference="categories"
-          label="Kategoria"
+          label="Temat główny"
         >
           <TextField source="name" />
         </ReferenceField>
@@ -323,6 +327,84 @@ function PostList() {
         <EditButton />
       </Datagrid>
     </List>
+  );
+}
+function PdfAttachmentsPicker() {
+  const { getValues, setValue } = useFormContext();
+  const attachments = useWatch({ name: "attachments" }) || [];
+  const notify = useNotify();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ mb: 1 }}>
+        Prześlij PDF do artykułu. Maksymalny rozmiar: 20 MB.
+      </Typography>
+      <Button component="label" variant="outlined" disabled={busy}>
+        {busy ? "Przesyłanie…" : "+ Dodaj plik PDF"}
+        <input
+          hidden
+          type="file"
+          accept="application/pdf,.pdf"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            setBusy(true);
+            try {
+              const form = new FormData();
+              form.append("file", file);
+              form.append("kind", "pdf");
+              const result = await fetch("/api/upload", {
+                method: "POST",
+                body: form,
+              });
+              const json = (await result.json()) as any;
+              if (!result.ok) throw new Error(json.message);
+              const current = getValues("attachments") || [];
+              setValue(
+                "attachments",
+                [
+                  ...current,
+                  {
+                    title: file.name.replace(/\.pdf$/i, "") || "Dokument PDF",
+                    file: json.data.url,
+                    description: "",
+                  },
+                ].slice(0, 10),
+                { shouldDirty: true },
+              );
+              notify("PDF dodany do artykułu");
+            } catch (error) {
+              notify((error as Error).message, { type: "error" });
+            } finally {
+              setBusy(false);
+              event.target.value = "";
+            }
+          }}
+        />
+      </Button>
+      {attachments.map((attachment: any, index: number) =>
+        attachment?.file ? (
+          <Box
+            key={attachment.file + index}
+            sx={{ mt: 1.5, p: 1.5, border: "1px solid #d6ddd2" }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              {attachment.title || "Dokument PDF"}
+            </Typography>
+            <iframe
+              src={attachment.file + "#view=FitH"}
+              title={`Podgląd: ${attachment.title || "Dokument PDF"}`}
+              style={{
+                width: "100%",
+                height: 320,
+                marginTop: 8,
+                border: "1px solid #d6ddd2",
+              }}
+            />
+          </Box>
+        ) : null,
+      )}
+    </Box>
   );
 }
 function Preview() {
@@ -468,10 +550,121 @@ function MediaPicker() {
             <img
               src={m.url}
               alt={m.alt || m.name}
-              style={{ width: 80, height: 55, objectFit: "cover" }}
+              style={{
+                width: 80,
+                height: 55,
+                objectFit: "contain",
+                background: "var(--paper)",
+              }}
             />
           </Button>
         ))}
+      </Stack>
+      <Button href="#/media" target="_blank">
+        Otwórz bibliotekę mediów ↗
+      </Button>
+    </Box>
+  );
+}
+function GalleryMediaPicker() {
+  const { data = [] } = useGetList("media", {
+    pagination: { page: 1, perPage: 30 },
+    sort: { field: "updated_at", order: "DESC" },
+  });
+  const { getValues, setValue } = useFormContext();
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="body2">
+        Wybierz zdjęcia z biblioteki, aby dodać je do galerii pod artykułem.
+      </Typography>
+      <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", mt: 1 }}>
+        {data.map((media: any) => (
+          <Button
+            key={media.id}
+            title={media.name}
+            onClick={() => {
+              const images = getValues("images") || [];
+              setValue(
+                "images",
+                [
+                  ...images,
+                  { src: media.url, alt: media.alt || "", caption: "" },
+                ],
+                { shouldDirty: true },
+              );
+            }}
+          >
+            <img
+              src={media.url}
+              alt={media.alt || media.name}
+              style={{
+                width: 80,
+                height: 55,
+                objectFit: "contain",
+                background: "var(--paper)",
+              }}
+            />
+            <span style={{ marginLeft: 8 }}>Dodaj</span>
+          </Button>
+        ))}
+      </Stack>
+      <Button href="#/media" target="_blank">
+        Otwórz bibliotekę mediów ↗
+      </Button>
+    </Box>
+  );
+}
+function TopImagesMediaPicker() {
+  const { data = [] } = useGetList("media", {
+    pagination: { page: 1, perPage: 30 },
+    sort: { field: "updated_at", order: "DESC" },
+  });
+  const { getValues, setValue } = useFormContext();
+  const selected: { src: string; alt: string }[] =
+    useWatch({ name: "top_images" }) || [];
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="body2">
+        Wybierz osobno maksymalnie 3 zdjęcia główne wyświetlane u góry
+        artykułu, bez widocznych podpisów. Kliknij ponownie, aby usunąć zdjęcie.
+      </Typography>
+      <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", mt: 1 }}>
+        {data.map((media: any) => {
+          const isSelected = selected.some((image) => image.src === media.url);
+          return (
+            <Button
+              key={media.id}
+              title={media.name}
+              disabled={!isSelected && selected.length >= 3}
+              onClick={() => {
+                const images = getValues("top_images") || [];
+                setValue(
+                  "top_images",
+                  isSelected
+                    ? images.filter(
+                        (image: { src: string }) => image.src !== media.url,
+                      )
+                    : [...images, { src: media.url, alt: media.alt || "" }],
+                  { shouldDirty: true },
+                );
+              }}
+            >
+              <img
+                src={media.url}
+                alt={media.alt || media.name}
+                style={{
+                  width: 80,
+                  height: 55,
+                  objectFit: "contain",
+                  background: "var(--paper)",
+                }}
+              />
+              <span style={{ marginLeft: 8 }}>
+                {isSelected ? "Usuń" : "Dodaj"}
+              </span>
+            </Button>
+          );
+        })}
       </Stack>
       <Button href="#/media" target="_blank">
         Otwórz bibliotekę mediów ↗
@@ -490,35 +683,86 @@ function LocalCategoryInput() {
     </ReferenceInput>
   );
 }
+function TagInput() {
+  const dataProvider = useDataProvider();
+  const notify = useNotify();
+  const createTag = async (label?: string) => {
+    const name = label?.trim() || "";
+    try {
+      if (!name || name.length > 60)
+        throw new Error("Nazwa tagu musi mieć od 1 do 60 znaków.");
+      const { data: existing } = await dataProvider.getList("tags", {
+        pagination: { page: 1, perPage: 1000 },
+        sort: { field: "name", order: "ASC" },
+        filter: {},
+      });
+      const sameName = existing.find(
+        (tag: any) => tag.name.toLocaleLowerCase("pl") === name.toLocaleLowerCase("pl"),
+      );
+      if (sameName) return sameName;
+      const stem = name
+        .toLowerCase()
+        .replace(/ł/g, "l")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      if (!stem) throw new Error("Wpisz nazwę tagu zawierającą litery lub cyfry.");
+      const usedSlugs = new Set(existing.map((tag: any) => tag.slug));
+      let slug = stem;
+      let suffix = 2;
+      while (usedSlugs.has(slug)) slug = `${stem}-${suffix++}`;
+      const { data } = await dataProvider.create("tags", {
+        data: { name, slug, description: "" },
+      });
+      notify(`Dodano tag „${name}”.`, { type: "success" });
+      return data;
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Nie udało się dodać tagu.",
+        { type: "error" },
+      );
+      throw error;
+    }
+  };
+  return (
+    <ReferenceArrayInput source="tags" reference="tags">
+      <AutocompleteArrayInput
+        optionText="name"
+        label="Tagi"
+        helperText="Wybierz istniejący tag albo wpisz nowy i zatwierdź jego utworzenie."
+        onCreate={createTag}
+      />
+    </ReferenceArrayInput>
+  );
+}
 function PostFields() {
   return [
     <FormTab key="0" label="Treść">
       <TitleInput />
-      <LocalCategoryInput />
-      <ReferenceArrayInput source="tags" reference="tags">
-        <SelectArrayInput
-          optionText="name"
-          label="Tagi artykułu"
-          helperText="Możesz wybrać kilka tagów; nowe dodasz w zakładce Tagi."
-        />
-      </ReferenceArrayInput>
-      <ReferenceInput source="category_id" reference="categories">
-        <SelectInput
-          optionText="name"
-          label="Kategoria"
-          validate={required()}
-        />
-      </ReferenceInput>
       <SelectInput
         source="scope"
         defaultValue="general"
-        label="Gdzie pokazać artykuł?"
+        label="Zasięg artykułu"
         choices={[
-          { id: "general", name: "Blog ogólny" },
-          { id: "sosnowiec", name: "Blog + Z Sosnowca" },
+          { id: "general", name: "Ogólnopolski" },
+          { id: "sosnowiec", name: "Lokalny — Sosnowiec" },
         ]}
-        helperText="Kategoria określa temat; oznaczenie Sosnowca dodaje tekst także do lokalnej zakładki."
+        helperText="Wybierz zasięg, aby nie mieszać poradników ogólnopolskich z lokalnymi informacjami."
       />
+      <ReferenceInput source="category_id" reference="categories">
+        <SelectInput
+          optionText="name"
+          label="Główny temat artykułu"
+          validate={required()}
+        />
+      </ReferenceInput>
+      <FormDataConsumer>
+        {({ formData }) =>
+          formData.scope === "sosnowiec" ? <LocalCategoryInput /> : null
+        }
+      </FormDataConsumer>
+      <TagInput />
       <TextInput
         source="slug"
         label="Adres URL"
@@ -533,13 +777,6 @@ function PostFields() {
         fullWidth
       />
       <RichTextInput source="body" label="Treść artykułu" fullWidth />
-      <TextInput
-        source="sources"
-        label="Źródła"
-        helperText="Jeden pełny adres HTTPS w każdym wierszu"
-        multiline
-        fullWidth
-      />
     </FormTab>,
     <FormTab key="1" label="Publikacja">
       <SelectInput source="status" label="Status" choices={statuses} />
@@ -570,6 +807,44 @@ function PostFields() {
         label="Opis alternatywny zdjęcia"
         fullWidth
       />
+      <GalleryMediaPicker />
+      <FormDataConsumer>
+        {({ formData }) => (
+          <ReferenceArrayInput
+            source="gallery_ids"
+            reference="galleries"
+            filter={{ scope: formData.scope || "general" }}
+          >
+            <SelectArrayInput
+              optionText="title"
+              label="Powiązane galerie"
+              helperText="Wybierz galerię z tego samego zasięgu artykułu."
+            />
+          </ReferenceArrayInput>
+        )}
+      </FormDataConsumer>
+      <TopImagesMediaPicker />
+      <ArrayInput
+        source="top_images"
+        label="Zdjęcia wybrane osobno u góry (maksymalnie 3)"
+      >
+        <SimpleFormIterator disableAdd>
+          <TextInput source="src" label="Adres zdjęcia" fullWidth />
+          <TextInput source="alt" label="Opis alternatywny" fullWidth />
+        </SimpleFormIterator>
+      </ArrayInput>
+      <ArrayInput source="images" label="Galeria zdjęć pod artykułem">
+        <SimpleFormIterator>
+          <TextInput
+            source="src"
+            label="Adres zdjęcia"
+            helperText="Adres HTTPS albo zdjęcie z biblioteki /uploads/…"
+            fullWidth
+          />
+          <TextInput source="alt" label="Opis alternatywny" fullWidth />
+          <TextInput source="caption" label="Podpis zdjęcia" fullWidth />
+        </SimpleFormIterator>
+      </ArrayInput>
       <BooleanInput source="toc" label="Pokaż spis treści" />
       <BooleanInput
         source="noindex"
@@ -593,8 +868,38 @@ function PostFields() {
         multiline
         fullWidth
       />
+      <TextInput
+        source="sources"
+        label="Źródła"
+        helperText="Jeden pełny adres HTTPS w każdym wierszu"
+        multiline
+        fullWidth
+      />
     </FormTab>,
-    <FormTab key="3" label="Historia zmian">
+    <FormTab key="3" label="Pliki PDF">
+      <PdfAttachmentsPicker />
+      <ArrayInput
+        source="attachments"
+        label="Pliki PDF artykułu (maksymalnie 10)"
+      >
+        <SimpleFormIterator>
+          <TextInput source="title" label="Tytuł dokumentu" fullWidth />
+          <TextInput
+            source="file"
+            label="Adres pliku PDF"
+            helperText="Adres /uploads/files/… lub pełny HTTPS do PDF"
+            fullWidth
+          />
+          <TextInput
+            source="description"
+            label="Krótki opis"
+            multiline
+            fullWidth
+          />
+        </SimpleFormIterator>
+      </ArrayInput>
+    </FormTab>,
+    <FormTab key="4" label="Historia zmian">
       <Revisions />
     </FormTab>,
   ];
@@ -622,6 +927,9 @@ function PostCreate() {
           published_at: null,
           image: "",
           image_alt: "",
+          images: [],
+          gallery_ids: [],
+          attachments: [],
           excerpt: "",
           body: "",
           seo_title: "",
@@ -632,6 +940,106 @@ function PostCreate() {
         {PostFields()}
       </TabbedForm>
     </Create>
+  );
+}
+function GalleryList() {
+  return (
+    <List
+      title="Galerie zdjęć"
+      filters={[
+        <SearchInput source="q" key="q" alwaysOn />,
+        <SelectInput
+          source="scope"
+          key="scope"
+          label="Zasięg"
+          choices={[
+            { id: "general", name: "Ogólnopolska" },
+            { id: "sosnowiec", name: "Sosnowiec" },
+          ]}
+        />,
+      ]}
+      sort={{ field: "updated_at", order: "DESC" }}
+    >
+      <Datagrid rowClick="edit">
+        <TextField source="title" label="Tytuł" />
+        <TextField source="scope" label="Zasięg" />
+        <FunctionField
+          label="Status"
+          render={(record: any) => statusLabel(record.status)}
+        />
+        <DateField source="published_at" label="Data publikacji" />
+        <EditButton />
+      </Datagrid>
+    </List>
+  );
+}
+function GalleryFields() {
+  return (
+    <>
+      <TextInput source="title" label="Tytuł galerii" validate={required()} fullWidth />
+      <TextInput
+        source="slug"
+        label="Adres URL"
+        validate={required()}
+        helperText="Małe litery bez polskich znaków, wyrazy oddzielone myślnikami"
+        fullWidth
+      />
+      <SelectInput
+        source="scope"
+        label="Zasięg galerii"
+        choices={[
+          { id: "general", name: "Ogólnopolska" },
+          { id: "sosnowiec", name: "Lokalna — Sosnowiec" },
+        ]}
+      />
+      <TextInput source="excerpt" label="Opis galerii" multiline fullWidth />
+      <FormDataConsumer>
+        {({ formData }) => (
+          <ReferenceArrayInput
+            source="related_post_ids"
+            reference="posts"
+            filter={{ scope: formData.scope || "general" }}
+          >
+            <SelectArrayInput
+              optionText="title"
+              label="Powiązane artykuły"
+              helperText="Wybierz artykuły z tym samym zasięgiem co galeria."
+            />
+          </ReferenceArrayInput>
+        )}
+      </FormDataConsumer>
+      <ArrayInput source="images" label="Zdjęcia galerii">
+        <SimpleFormIterator>
+          <TextInput source="src" label="Adres zdjęcia" fullWidth />
+          <TextInput source="alt" label="Opis alternatywny" fullWidth />
+          <TextInput source="caption" label="Podpis" fullWidth />
+          <TextInput source="credit" label="Autor / źródło i prawa" fullWidth />
+        </SimpleFormIterator>
+      </ArrayInput>
+      <SelectInput source="status" label="Status" choices={statuses} />
+      <DateTimeInput
+        source="published_at"
+        label="Termin publikacji (czas Twojego urządzenia)"
+        parse={toISO}
+      />
+      <TextInput
+        source="seo_title"
+        label="Tytuł dla wyszukiwarki"
+        helperText="Puste pole: użyj tytułu galerii"
+        fullWidth
+      />
+      <TextInput
+        source="seo_description"
+        label="Opis dla wyszukiwarki"
+        helperText="Puste pole: użyj opisu galerii"
+        multiline
+        fullWidth
+      />
+      <BooleanInput
+        source="noindex"
+        label="Ukryj galerię w wyszukiwarkach (noindex)"
+      />
+    </>
   );
 }
 function CategoryList() {
@@ -974,6 +1382,9 @@ function Dashboard() {
         <Button variant="contained" href="#/posts/create">
           Nowy artykuł
         </Button>
+        <Button variant="contained" href="#/galleries/create">
+          Nowa galeria
+        </Button>
         <Button variant="contained" href="#/pages/create">
           Nowa podstrona
         </Button>
@@ -1155,6 +1566,35 @@ export default function Editor() {
         list={PostList}
         edit={PostEdit}
         create={PostCreate}
+      />
+      <Resource
+        name="galleries"
+        options={{ label: "Galerie zdjęć" }}
+        icon={ImageIcon}
+        list={GalleryList}
+        edit={() => (
+          <Edit mutationMode="pessimistic">
+            <SimpleForm>
+              <GalleryFields />
+            </SimpleForm>
+          </Edit>
+        )}
+        create={() => (
+          <Create>
+            <SimpleForm
+              defaultValues={{
+                status: "draft",
+                scope: "general",
+                images: [],
+                related_post_ids: [],
+                noindex: false,
+                published_at: null,
+              }}
+            >
+              <GalleryFields />
+            </SimpleForm>
+          </Create>
+        )}
       />
       <Resource
         name="categories"

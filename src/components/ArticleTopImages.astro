@@ -1,0 +1,22 @@
+---
+import type { GalleryImage } from "../lib/content";
+
+interface Props {
+  images: GalleryImage[];
+}
+
+const { images } = Astro.props;
+---
+
+{images.length > 0 && (
+  <section
+    class="article-top-images"
+    aria-label="Zdjęcia wybrane osobno u góry artykułu"
+  >
+    {images.map((image) => (
+      <figure>
+        <img src={image.src} alt={image.alt} />
+      </figure>
+    ))}
+  </section>
+)}

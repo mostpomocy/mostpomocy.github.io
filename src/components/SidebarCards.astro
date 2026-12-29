@@ -1,0 +1,63 @@
+---
+/**
+ * SidebarCards.astro — kafelki w kolumnie bocznej.
+ * Klasy z prefiksem `art-`, żeby nie kolidować z site.css.
+ */
+interface Card {
+  title: string;
+  href: string;
+  meta?: string;
+}
+interface Props {
+  latest?: Card[];
+  categories?: Card[];
+  surveyHref?: string;
+  helpPhone?: string;
+}
+const {
+  latest = [],
+  categories = [],
+  surveyHref = "/l/ankieta/",
+  helpPhone = "116 123",
+} = Astro.props;
+---
+
+<aside class="art-sidebar" aria-label="Dodatkowe informacje">
+  {latest.length > 0 && (
+    <section class="art-card">
+      <h2 class="art-card__title">Najnowsze</h2>
+      <ul class="art-card__list">
+        {latest.map((a) => (
+          <li>
+            <a href={a.href}>{a.title}</a>
+            {a.meta && <span class="art-card__meta">{a.meta}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {categories.length > 0 && (
+    <section class="art-card">
+      <h2 class="art-card__title">Tematy</h2>
+      <ul class="art-card__tags">
+        {categories.map((c) => (
+          <li><a href={c.href}>{c.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="art-card art-card--accent">
+    <h2 class="art-card__title">Ankieta</h2>
+    <p class="art-card__text">Powiedz nam, czego szukasz. Zajmie to minutę.</p>
+    <a class="art-card__button" href={surveyHref}>Wypełnij ankietę</a>
+  </section>
+
+  <section class="art-card">
+    <h2 class="art-card__title">Potrzebujesz pomocy?</h2>
+    <p class="art-card__text">
+      Telefon zaufania dla osób w kryzysie: <strong>{helpPhone}</strong> — całodobowo, bezpłatnie.
+    </p>
+  </section>
+</aside>

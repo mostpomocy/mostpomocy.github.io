@@ -9,13 +9,16 @@ export function getStaticPaths() {
   }));
 }
 const { tag } = Astro.props;
-const posts = published().filter((p) => p.tags?.includes(tag.id));
+const posts = published().filter(
+  (p) => p.scope !== "sosnowiec" && p.tags?.includes(tag.id),
+);
 ---
 
 <Base
   title={"#" + tag.name}
   description={tag.description}
-  noindex={!posts.length}
+  noindex
+  topicFeed={`/tagi/${tag.slug}/feed.xml`}
 >
   <main id="main" tabindex="-1" class="container inner-page blog-page">
     <div class="breadcrumbs">

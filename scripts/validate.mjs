@@ -34,12 +34,15 @@ export function validate(root = process.cwd()) {
       });
     const seen = new Set();
     for (const entry of all[resource]) {
+      const namespace =
+        entry.section ||
+        (resource === "galleries" ? entry.scope : "general");
       if (
         entry.slug &&
-        seen.has((entry.section || "general") + ":" + entry.slug)
+        seen.has(namespace + ":" + entry.slug)
       )
         throw new Error("Powtórzony URL: " + entry.slug);
-      seen.add((entry.section || "general") + ":" + entry.slug);
+      seen.add(namespace + ":" + entry.slug);
     }
   }
   for (const file of all.downloads)
@@ -51,12 +54,22 @@ export function validate(root = process.cwd()) {
         throw new Error("Brak zdjęcia w galerii: " + album.title);
   for (const post of all.posts) {
     for (const id of post.related_page_ids)
-      if (!all.pages.some((page) => page.id === id))
+      if (
+        !all.pages.some(
+          (page) =>
+            page.id === id &&
+            page.section ===
+              (post.scope === "sosnowiec" ? "sosnowiec" : "general"),
+        )
+      )
         throw new Error("Nieznana powiązana podstrona: " + post.title);
     if (post.author_id && !all.authors.some((a) => a.id === post.author_id))
       throw new Error("Nieznany autor: " + post.title);
     for (const id of post.related_place_ids)
-      if (!all.places.some((p) => p.id === id))
+      if (
+        post.scope !== "sosnowiec" ||
+        !all.places.some((p) => p.id === id)
+      )
         throw new Error("Nieznana jednostka: " + post.title);
     if (
       post.category_id &&
@@ -66,9 +79,24 @@ export function validate(root = process.cwd()) {
     for (const tag of post.tags)
       if (!all.tags.some((t) => t.id === tag))
         throw new Error("Nieznany tag: " + tag);
+    for (const id of post.gallery_ids)
+      if (
+        !all.galleries.some(
+          (gallery) => gallery.id === id && gallery.scope === post.scope,
+        )
+      )
+        throw new Error("Nieznana lub niezgodna z zasięgiem galeria: " + post.title);
     if (post.image && !post.image_alt)
       throw new Error("Dodaj opis alternatywny zdjęcia: " + post.title);
   }
+  for (const gallery of all.galleries)
+    for (const id of gallery.related_post_ids)
+      if (
+        !all.posts.some(
+          (post) => post.id === id && post.scope === gallery.scope,
+        )
+      )
+        throw new Error("Nieznany artykuł lub niezgodny zasięg galerii: " + gallery.title);
   for (const item of [...all.posts, ...all.pages]) {
     if (
       item.local_category_id &&

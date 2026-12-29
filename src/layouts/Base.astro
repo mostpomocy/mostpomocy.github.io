@@ -11,6 +11,7 @@ interface Props {
   disableAnalytics?: boolean;
   canonical?: string;
   image?: string;
+  imageAlt?: string;
   kind?: string;
   topicFeed?: string;
   structured?: any;
@@ -22,19 +23,31 @@ const {
   disableAnalytics = false,
   canonical,
   image,
+  imageAlt,
   kind = "website",
   topicFeed,
   structured,
 } = Astro.props;
 const config = settings();
-const url = canonicalURL(Astro.url.pathname, config.site_url, canonical);
+const url = canonicalURL(
+  Astro.url.pathname,
+  Astro.site?.href || config.site_url,
+  canonical,
+);
+const feedPath = topicFeed
+  ? new URL(topicFeed, Astro.site || config.site_url).pathname
+  : "";
+const permittedFeed =
+  /^\/(?:feed\.xml|blog\/feed\.xml|artykuly\/feed\.xml|sosnowiec\/feed\.xml|(?:kategorie|tagi)\/[a-z0-9-]+\/feed\.xml)$/.test(
+    feedPath,
+  );
 const fullTitle = title
-  ? title + " | " + config.title + " · " + config.author_name
+  ? title + " | " + config.title
   : config.title + " — " + config.author_name + " | Pomoc i praca socjalna";
 const desc = searchDescription(description, config.description);
 const robots =
   noindex || !config.allow_indexing
-    ? "noindex,follow"
+    ? "noindex, follow"
     : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
 const nav = pages()
   .filter((p) => p.show_in_nav)
@@ -58,7 +71,11 @@ const data = [
       sameAs: config.social_profiles,
     },
   },
-  ...(structured ? [structured] : []),
+  ...(structured
+    ? Array.isArray(structured)
+      ? structured
+      : [structured]
+    : []),
 ];
 ---
 
@@ -73,8 +90,6 @@ const data = [
     <link rel="canonical" href={url} />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/app-192.png" />
     <meta name="theme-color" content="#174d3e" />
     <link
       rel="alternate"
@@ -82,7 +97,7 @@ const data = [
       title="MostPomocy — nowe publikacje"
       href="/feed.xml"
     />
-    {topicFeed && (
+    {topicFeed && permittedFeed && (
       <link
         rel="alternate"
         type="application/rss+xml"
@@ -120,7 +135,11 @@ const data = [
     />
     <meta
       property="og:image:alt"
-      content={title || "MostPomocy — Igor Pabiańczyk. O pomaganiu, po ludzku."}
+      content={imageAlt || title || "MostPomocy — o pomaganiu po ludzku"}
+    />
+    <meta
+      name="twitter:image:alt"
+      content={imageAlt || title || "MostPomocy — o pomaganiu po ludzku"}
     />
     {(!image || image.startsWith("/og/")) && (
       <>
@@ -186,25 +205,89 @@ const data = [
         ))}
     <slot />
     <Footer note={config.footer_note} />
-    <nav class="app-bottom" aria-label="Nawigacja aplikacji">
-      <a href="/aplikacja/">Start</a>
-      <a href="/szukaj/">Szukaj</a>
-      <a href="/zapisane/">Teczka</a>
-      <a href="/nowosci/">Nowości</a>
-    </nav>
+    {kind === "article" && (
+      <script>
+        type SWGBasicSubscriptions = {
+          init(options: {
+            type: string;
+            isPartOfType: string[];
+            isPartOfProductId: string;
+            clientOptions: { theme: string; lang: string };
+          }): void;
+        };
+        const swgGlobal = window as typeof window & {
+          SWG_BASIC?: Array<
+            (basicSubscriptions: SWGBasicSubscriptions) => void
+          >;
+        };
+        const subscribeButton = document.querySelector<HTMLButtonElement>(
+          '[swg-standard-button="subscription"]',
+        );
+        const subscribeStatus = document.querySelector<HTMLElement>(
+          "[data-swg-status]",
+        );
+        let loadingSubscription = false;
+        const loadGoogleSubscription = () => {
+          if (loadingSubscription || !subscribeButton) return;
+          loadingSubscription = true;
+          subscribeButton.disabled = true;
+          (swgGlobal.SWG_BASIC ||= []).push((basicSubscriptions) => {
+            basicSubscriptions.init({
+              type: "NewsArticle",
+              isPartOfType: ["Product"],
+              isPartOfProductId: "CAow--jODA:openaccess",
+              clientOptions: { theme: "light", lang: "pl" },
+            });
+            subscribeButton.removeEventListener(
+              "click",
+              loadGoogleSubscription,
+            );
+            subscribeButton.disabled = false;
+            subscribeButton.click();
+          });
+          const script = document.createElement("script");
+          script.async = true;
+          script.src = "https://news.google.com/swg/js/v1/swg-basic.js";
+          script.onerror = () => {
+            loadingSubscription = false;
+            subscribeButton.disabled = false;
+            if (subscribeStatus)
+              subscribeStatus.textContent =
+                "Nie udało się połączyć z Google. Spróbuj ponownie później.";
+            console.error("Nie udało się wczytać subskrypcji Google.");
+          };
+          document.head.append(script);
+        };
+        subscribeButton?.addEventListener("click", loadGoogleSubscription);
+      </script>
+    )}
+    <script>
+      void (async () => {
+        if ("serviceWorker" in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          const obsolete = registrations.filter((registration) =>
+            [registration.active, registration.waiting, registration.installing]
+              .filter(Boolean)
+              .some(
+                (worker) => new URL(worker!.scriptURL).pathname === "/sw.js",
+              ),
+          );
+          await Promise.all(obsolete.map((registration) => registration.unregister()));
+        }
+        if ("caches" in window)
+          await Promise.all(
+            ["mostpomocy-shell-v2", "mostpomocy-saved-v1"].map((cache) =>
+              caches.delete(cache),
+            ),
+          );
+        localStorage.removeItem("mp-saved-pages-v1");
+      })().catch((error) =>
+        console.error("Nie udało się usunąć starej funkcji offline.", error),
+      );
+    </script>
     {!disableAnalytics && (
       <Consent measurementId={config.ga_measurement_id} client:load />
     )}
-    <script>
-      if (
-        "serviceWorker" in navigator &&
-        !location.pathname.startsWith("/admin")
-      ) {
-        window.addEventListener("load", () =>
-          navigator.serviceWorker.register("/sw.js").catch(() => {}),
-        );
-      }
-    </script>
     <script>
       document.addEventListener("click", (event) => {
         const link = (event.target as Element)?.closest('a[href^="#"]');

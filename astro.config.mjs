@@ -5,6 +5,7 @@ export default defineConfig({
   site: "https://mostpomocy.pl",
   output: "static",
   trailingSlash: "always",
+  build: { format: "directory" },
   integrations: [react()],
   vite: {
     server: { watch: { usePolling: true, interval: 400 } },

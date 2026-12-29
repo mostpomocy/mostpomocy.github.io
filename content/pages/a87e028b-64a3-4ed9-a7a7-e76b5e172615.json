@@ -15,7 +15,7 @@
     {
       "title": "Obserwuj aktualności",
       "text": "Osobny kanał RSS tej sekcji.",
-      "url": "/studenci-wns/feed.xml"
+      "url": "/blog/feed.xml"
     }
   ],
   "show_updates": true,

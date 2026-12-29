@@ -20,18 +20,26 @@ test("dział pokazuje przypisane wpisy i lokalną kategorię bez dublowania", ()
     scope: "general",
     related_page_ids: ["wolontariat"],
   };
-  assert.deepEqual(pageArticles(page, [local, national, assigned]), [
-    local,
-    assigned,
-  ]);
+  assert.deepEqual(pageArticles(page, [local, national, assigned]), [local]);
   assert.deepEqual(
     pageArticles({ ...page, related_category_id: "" }, [
       local,
       national,
       assigned,
     ]),
-    [local, assigned],
+    [local],
   );
+});
+test("ogólnopolska podstrona nie pokazuje treści lokalnej", () => {
+  const page = { id: "start", section: "general", related_category_id: "help" };
+  const general = { id: "general", scope: "general", category_id: "help" };
+  const localAssigned = {
+    id: "local",
+    scope: "sosnowiec",
+    related_page_ids: ["start"],
+    category_id: "help",
+  };
+  assert.deepEqual(pageArticles(page, [general, localAssigned]), [general]);
 });
 test("RSS zachowuje adres GUID, polskie znaki i bezpieczny XML", () => {
   const xml = renderRSS({
